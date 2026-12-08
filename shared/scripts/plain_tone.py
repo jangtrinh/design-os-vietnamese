@@ -177,6 +177,19 @@ _VI_LETTER_RE = re.compile(
 )
 _NOT_ONLY_RE = re.compile(r"(?<!\w)không\s+(?:chỉ|những)(?!\w).*?(?<!\w)mà\s+còn(?!\w)", re.IGNORECASE)
 _DASH_RE = re.compile(r"(?<=\S)\s[—–]\s(?=\S)")
+_MD_LINK_TARGET_RE = re.compile(r"\]\((?:(?:[^()\n]|\([^)\n]*\))*\)|\s+|$)")
+
+# Narrow literal-grammar follower guards so real non-filler phrases stay clean
+# (e.g. "nhìn chung một bức tranh", "thêm một cách để điều chỉnh").
+_FILLER_SAFE_FOLLOWERS: Dict[str, re.Pattern] = {
+    "nhìn chung": re.compile(r"^\s+(?:một|1|về|hướng)(?!\w)", re.IGNORECASE),
+    "một cách": re.compile(r"^\s+(?:để|làm|khác|nữa|duy\s+nhất|riêng|mới|cũ)(?!\w)", re.IGNORECASE),
+}
+
+
+def _strip_md_link_targets(sentence: str) -> str:
+    """Replace Markdown link `(url)` targets with spaces of identical length so link parens/paths do not trip PLAIN001/PLAIN007."""
+    return _MD_LINK_TARGET_RE.sub(lambda m: "]" + " " * (len(m.group(0)) - 1), sentence)
 
 
 def _clip(text: str, limit: int = 60) -> str:
@@ -192,7 +205,8 @@ def _check_sentence(block: _Block, offset: int, sentence: str, phrases: Optional
     def at(position: int) -> Tuple[int, int]:
         return block.locate(offset + position)
 
-    words = count_words(sentence)
+    prose_view = _strip_md_link_targets(sentence)
+    words = count_words(prose_view)
     if words > max_words:
         line, col = at(0)
         emit("PLAIN001", severity, line, col, _clip(sentence),
@@ -214,7 +228,10 @@ def _check_sentence(block: _Block, offset: int, sentence: str, phrases: Optional
                      f"meta opener “{phrase}” announces the text instead of saying the point", hint)
                 break
         for regex, phrase, hint in fillers:
+            safe_after = _FILLER_SAFE_FOLLOWERS.get(phrase.lower())
             for m in regex.finditer(sentence):
+                if safe_after is not None and safe_after.match(sentence[m.end():]):
+                    continue
                 line, col = at(m.start())
                 emit("PLAIN004", severity, line, col, m.group(0),
                      f"filler “{m.group(0)}”", hint)
@@ -236,9 +253,9 @@ def _check_sentence(block: _Block, offset: int, sentence: str, phrases: Optional
              f"dash used as an aside ({len(dashes)} in this sentence)",
              "end the sentence with a full stop, or set the aside off with commas")
 
-    parens = sentence.count("(")
+    parens = prose_view.count("(")
     if parens > MAX_PARENTHESES:
-        line, col = at(sentence.index("("))
+        line, col = at(prose_view.index("("))
         emit("PLAIN007", severity, line, col, _clip(sentence),
              f"{parens} parentheses in one sentence (limit {MAX_PARENTHESES})",
              "move each aside into its own sentence")

@@ -33,6 +33,36 @@
 | onboard được lên | mang sang / chuyển sang | Calque “get onboarded onto” | warn |
 | onboard vào | mang sang / chuyển sang | Calque “onboard into” | warn |
 | được giấu khỏi | phải giấu, … không được thấy | Calque “is hidden from”; dùng chủ động | warn |
+| kiểm kiểu | typecheck / kiểm tra kiểu dữ liệu | Calque "typecheck" | error |
+| cổng máy | gate tự động / bước kiểm tra tự động | Calque "automated gate" | error |
+| biên dịch gu | viết thành rule thiết kế / khóa style guide | Calque "compile taste" | error |
+| ngân hàng mô hình | bộ mô hình 3D / thư viện asset | Calque "model bank" | error |
+| nướng thẳng vào đỉnh | gán trực tiếp vào vertex color | Calque "bake into vertices" | error |
+| tô màu đỉnh | vertex color / tô màu trực tiếp lên mesh | Calque "vertex color" | warn |
+| bóng tiếp xúc | contact shadow / bóng dưới chân | Calque "contact shadow" | warn |
+| lệnh vẽ | draw call | Calque "draw call" trong đồ họa 3D/WebGL | warn |
+| bệnh diễn kịch | làm giả cho có / làm màu | Calque "theatricality / theater" | error |
+| đường tắt giả | làm giả / ăn gian logic | Calque "fake shortcuts" | warn |
+| bệnh khen nịnh | AI hay chiều ý / hỏi gì cũng khen | Calque "sycophancy" | warn |
+| thói khen nịnh | AI hay chiều ý / hỏi gì cũng khen | Calque "sycophancy habit" | warn |
+| tách đôi bộ não | tách lõi logic khỏi lớp hiển thị | Calque "split the brain" | warn |
+| mớ mì rối | code rối / spaghetti code | Calque "spaghetti code" | warn |
+| ngăn kéo bầu trời | menu thời tiết / drawer thời tiết | Calque "sky drawer" | error |
+| bánh xe hai tầng | menu tròn hai tầng | Calque "two-tier radial wheel" | warn |
+| khung nổi | popover / hộp chi tiết | Calque "popover" | warn |
+| trần ngân sách | giới hạn số lượng / budget | Calque "budget cap" | warn |
+| khám phá thật rẻ | thử ý tưởng bằng ảnh cho đỡ tốn công | Calque "explore cheaply" | warn |
+| hợp đồng một trang | spec một trang / file quy ước một trang | Calque "one-page contract" cho tài liệu kỹ thuật | warn |
+| đẻ tài sản | tạo asset / dựng asset | Calque "generate assets" | warn |
+| từ không khí | tự sinh ra mà không có nguồn | Calque "from thin air" | warn |
+| tạt ngay gáo nước lạnh | chỉ thẳng điểm yếu | Cliché dịch "pour cold water" | warn |
+| quả ngọt của quy trình | lợi ích của quy trình | Metaphor sáo | warn |
+| tác tử ai | AI agent / agent | Calque "AI agent"; giữ nguyên "AI agent" hoặc "agent" | error |
+| kho vết | trace store / kho lưu trace | Calque "trace store" trong observability | error |
+| kho vector | vector database / vector store | Calque "vector store" | warn |
+| khung lập trình agent | agent framework | Calque "agent framework" | warn |
+| cổng dừng | gate chặn / điều kiện dừng | Calque "stop gate" trong quy trình kỹ thuật | warn |
+| lát cắt dọc | luồng đầu-cuối / vertical slice | Calque "vertical slice" trong phát triển phần mềm | warn |
 
 <!-- machine-readable: superlatives -->
 | Regex Pattern | Mô tả | Ghi chú pháp lý / Căn cứ |

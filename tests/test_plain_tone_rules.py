@@ -173,6 +173,12 @@ class FillerTests(PlainRuleTestCase):
     def test_a_filler_is_matched_as_a_whole_phrase(self) -> None:
         self.assertQuiet("Đây là thực hiệnx.")
 
+    def test_literal_non_filler_grammar_stays_clean(self) -> None:
+        self.assertQuiet("Người và agent nhìn chung một bức tranh vận hành.")
+        self.assertQuiet("Chương trình cho các bộ phận thêm một cách để điều chỉnh nhân sự.")
+        self.assertFires("PLAIN004", "Nhìn chung, kết quả ổn.")
+        self.assertFires("PLAIN004", "Xử lý một cách nhanh chóng.")
+
 
 class NotOnlyButAlsoTests(PlainRuleTestCase):
     def test_both_halves_in_one_sentence_fire(self) -> None:
@@ -205,6 +211,17 @@ class ParenthesesTests(PlainRuleTestCase):
     def test_two_parentheses_or_spread_over_sentences_stay_clean(self) -> None:
         self.assertQuiet("Đơn (loại A) giao trong 30 phút (nội thành).")
         self.assertQuiet("Đơn (loại A) giao nhanh. Đơn (loại B) giao chậm. Đơn (loại C) hẹn giờ.")
+
+    def test_markdown_link_targets_do_not_count_toward_parentheses_or_length(self) -> None:
+        self.assertQuiet(
+            "Minh họa tạo bằng AI (Google Flow), phỏng theo ảnh của "
+            "[Tác giả](https://example.com/a) ([CC BY-SA 4.0](https://example.com/b))."
+        )
+        self.assertFires(
+            "PLAIN007",
+            "Minh họa (1) tạo bằng AI (Google Flow), phỏng theo ảnh (CC) của "
+            "[Tác giả](https://example.com/a).",
+        )
 
 
 class SuppressionAndScopeTests(PlainRuleTestCase):

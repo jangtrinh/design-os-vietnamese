@@ -783,7 +783,7 @@ _OLD_TO_NEW_PAIRS = {
 _NEW_TO_OLD_PAIRS = {v: k for k, v in _OLD_TO_NEW_PAIRS.items()}
 
 # Locale & Number Patterns
-NUM_COMMA_GROUP_RE = re.compile(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])")
+NUM_COMMA_GROUP_RE = re.compile(r"(?<![\d.,])[1-9]\d{0,2}(?:,\d{3})+(?![\d,])")
 NUM_UNGROUPED_RE = re.compile(r"(?<![\d.,])(\d{4,})(?![\d.,])\s*(VND|vnd|₫|đồng|đ(?![\w]))")
 # Only flag period as decimal separator when followed by 1-2 digits (e.g. 4.5%, 12.75 m²) or 0.xxx (never 5.000 tỷ thousands separator)
 NUM_DOT_DECIMAL_RE = re.compile(

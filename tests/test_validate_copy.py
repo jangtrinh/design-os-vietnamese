@@ -309,5 +309,17 @@ class GoldenEvalPairsBenchmarkTests(unittest.TestCase):
                 )
 
 
+class LocaleNumberRegressionTests(unittest.TestCase):
+    def test_num001_ignores_three_digit_vietnamese_decimals(self) -> None:
+        validator = validate_copy.Validator(validate_copy.Blocklists())
+        clean = validator.check_text("Chi phí 0,005 USD mỗi lượt, độ trễ 0,336 giây.\n")
+        self.assertEqual([f for f in clean if f.rule == "NUM001"], [])
+
+        for bad in ("Tổng cộng 1,250,000 đồng.\n", "Hệ thống xử lý 1,250 lượt.\n"):
+            with self.subTest(bad=bad):
+                found = validator.check_text(bad)
+                self.assertEqual([f.rule for f in found], ["NUM001"])
+
+
 if __name__ == "__main__":
     unittest.main()

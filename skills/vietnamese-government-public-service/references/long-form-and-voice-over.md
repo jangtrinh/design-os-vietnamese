@@ -1,4 +1,4 @@
-<!-- synced from shared/references/long-form-and-voice-over.md (246582b4ecd37ed5) — edit shared/ source, not this copy -->
+<!-- synced from shared/references/long-form-and-voice-over.md (36369b8cd923ac8b) — edit shared/ source, not this copy -->
 <!-- vlc-disable: all -->
 
 # Long-form articles and voice-over scripts (`design-os-vietnamese`)
@@ -75,6 +75,12 @@ It works together with three other pages:
 9. **Explain every term where it first appears**, in the same sentence, in everyday words, including terms the glossary keeps in English: "gate, tức một bước kiểm tự động trong lúc build, sai thì build dừng". Put at most two English nouns in a row.
 10. **Design, product and engineering terms that the trade uses in English stay in English** (Button, variant, slot, screen, rule, scope, token, workflow, agent, skills). The sentence around them stays Vietnamese, and so do ordinary words that have a natural Vietnamese form (câu hỏi, lý do, dự án, triệu chứng). Do not swap an everyday Vietnamese word for English: "tám câu hỏi", not "tám question".
 
+## 3b. Data-story figures, charts, and claims
+
+1. **Chart chrome carries its own context:** Chart titles state the finding (≤ 10 words, full plain claim); sub-lines carry unit, place, and period; legend titles carry the unit; every figure carries a source line (`Nguồn: <đơn vị>, <bảng/chỉ số>. Truy cập dd/mm/yyyy.`).
+2. **Never fabricate trends across missing data:** Mark gaps explicitly (`"Không có số liệu"`). Never write `"mỗi năm"`, `"liên tục"`, or `"dần dần"` when holding only two data points; label derived deltas and ratios explicitly (`"tính từ …"`).
+3. **One rounding across chart and prose:** Prose and chart round the same figure to the same precision through one shared formatter. For localities renamed or merged after Vietnam's 2025 administrative consolidation, give the previous name in parentheses on first mention when readers know it.
+
 ## 4. Voice-over scripts
 
 A voice-over is heard once, at the speaker's pace, with no way to re-read. The rules in section 3 still hold; these come on top.
@@ -93,6 +99,10 @@ A voice-over is heard once, at the speaker's pace, with no way to re-read. The r
 7. **Slang in a brief is softened in the script; the meaning stays.** A brief that says "fail lòi" becomes "vẫn cứ fail" on air.
 8. **Write for the text-to-speech engine.** Join English compounds without a hyphen ("anti flop skills", not "anti-flop", which makes the voice pause mid-word). Spell a domain the way it is said ("design os chấm vn"). Write numbers as words.
 9. **Check what the voice actually said.** Run speech-to-text on the final mix and compare it word for word with the script. Regenerate any line that differs, has a pause in the wrong place or repeats a phrase.
+10. **Never spell everyday tech units phonetically.** Keep natural spoken forms (`megabyte`, `kilobyte`, `Hz` — never `"mê ga bai"`, `"ki lô bai"`, `"héc"`), and avoid raw screen math (`"360 nhân 640"`, `"cộng 1 draw"`); say them as engineers speak (`"khung 360 trên 640"`, `"thêm một draw call"`).
+11. **Strip emotive TTS tags, ALL-CAPS stress words, and MC hype clichés.** Remove `[warmly]`, `[chuckles]`, `[sighs]`, ALL-CAPS Vietnamese emphasis (`KHÔNG`, `ĐÚNG`), and hype clichés (`"thần kỳ"`, `"chết người"`, `"luật thép"`, `"bước ngoặt lịch sử"`); let plain wording and punctuation set the tone.
+12. **Keep costume dialect out of narration.** Never sprinkle regional particles or respellings (`nghen`, `hen`, `hổng`, `hông`, `hết trơn`, `quá trời`, `thiệt đã`, `tui`, `mần`) into narration; they belong only inside verbatim quotes from a real speaker.
+13. **When narrating over an existing screen recording (video is the clock), fill time with meaning rather than silence.** Do not insert 1,5–3 s pauses to wait for the picture; keep pauses short (≤ 0,7 s via `silencedetect`) and adjust speech rate mildly (`atempo <= 1,04`).
 
 ## 5. How to run the pass
 

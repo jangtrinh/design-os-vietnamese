@@ -72,6 +72,21 @@ Vietnamese engineering and product prose is natively bilingual. Software enginee
 | Thread pool | `Hồ bơi chủ đề` | `Nhóm luồng xử lý` / `Thread pool` | universal |
 | Dark mode | `Chế độ tối tăm` | `Giao diện tối` / `Chế độ nền tối` | ux-microcopy |
 | Cloud migration | `Di cư lên đám mây` | `Chuyển đổi dữ liệu lên đám mây` / `Cloud migration` | universal |
+| Typecheck | `Kiểm kiểu` | `Typecheck` / `Kiểm tra kiểu dữ liệu` | universal |
+| Automated gate | `Cổng máy` | `Gate tự động` / `Bước kiểm tra tự động` | eng-readme |
+| Draw call | `Lệnh vẽ` | `Draw call` | eng-readme |
+| Vertex color | `Tô màu đỉnh` | `Vertex color` / `Tô màu trực tiếp lên mesh` | eng-readme |
+| Contact shadow | `Bóng tiếp xúc` | `Contact shadow` / `Bóng dưới chân` | eng-readme |
+| Model bank | `Ngân hàng mô hình` | `Bộ mô hình 3D` / `Thư viện asset` | eng-readme |
+| Spaghetti code | `Mớ mì rối` | `Code rối` / `Spaghetti code` | eng-readme |
+| Popover | `Khung nổi` | `Popover` / `Hộp chi tiết` | ux-microcopy |
+| Sky drawer | `Ngăn kéo bầu trời` | `Menu thời tiết` / `Drawer thời tiết` | ux-microcopy |
+| AI agent | `Tác tử AI` | `AI agent` / `Agent` | universal |
+| Trace store | `Kho vết` | `Trace store` / `Kho lưu trace` | universal |
+| Vector store | `Kho vector` | `Vector database` / `Vector store` | universal |
+| Agent framework | `Khung lập trình agent` | `Agent framework` | eng-readme |
+| Stop gate | `Cổng dừng` | `Gate chặn` / `Điều kiện dừng` | eng-readme |
+| Vertical slice | `Lát cắt dọc` | `Luồng đầu-cuối` / `Vertical slice` | eng-readme |
 
 ---
 

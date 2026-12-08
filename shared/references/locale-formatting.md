@@ -53,6 +53,11 @@ Shared across every skill in `design-os-vietnamese`. Locale formatting rules in 
 | **Service Hotline** | `1900 xxxx` / `1800 xxxx` (4 or 6 digits after prefix) | `1800 1090` (toll-free), `1900 5454 15` | — |
 | **Vietnamese Address** | Smallest unit → Largest unit | `Số 12 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh` (or post-consolidation `Số 12 Nguyễn Huệ, Phường Sài Gòn, TP. Hồ Chí Minh`) | Never use English big-to-small order |
 
+### JS `Intl` & Data-Visualization Traps (`vi-VN`)
+- **4-digit Year Grouping Trap (`2.024`):** `new Intl.NumberFormat('vi-VN').format(2024)` returns `"2.024"` because `vi-VN` groups integers from 4 digits up. Render calendar years with `String(year)` or `new Intl.NumberFormat('vi-VN', { useGrouping: 'min2' })` (`"2024"`).
+- **Short Date `day + month` Hyphen Trap (`23-09`):** `new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit' }).format(date)` outputs `"23-09"` with a hyphen instead of `"23/09"` (whereas including `year` outputs `"23/09/2026"`). Assemble short `dd/MM` dates via `formatToParts()` when omitting the year.
+- **Chart Scales & D3 Locale:** Never use ambiguous compact shorthands (`T`, `Tr`, `N`, `NT`) or D3 SI `~s` (prints `G` for billion). Spell out `nghìn`, `triệu`, `tỷ`, `nghìn tỷ` through one shared formatter feeding axes, tooltips, tables, and prose; configure D3 with `d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['', ' ₫'] })`.
+
 ---
 
 ## 4. Number-to-Words Orthography (Số tiền bằng chữ)
