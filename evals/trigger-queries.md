@@ -5,7 +5,7 @@ version: "4.0.0"
 
 # DESIGN:OS Vietnamese — Skill Routing & Trigger Queries Benchmark (200 Queries)
 
-This benchmark tests skill discovery, trigger accuracy, and boundary disambiguation across all **10 production skills** in **DESIGN:OS Vietnamese**. Each skill has 15 positive trigger queries (Vietnamese, English, and code-switched VI/EN) and 5 negative/boundary disambiguation queries (**200 queries total**).
+This benchmark tests skill discovery, trigger accuracy, and boundary disambiguation for **DESIGN:OS Vietnamese** (16 production skills). Each listed skill has 15 positive trigger queries (Vietnamese, English, and code-switched VI/EN) and 5 negative/boundary disambiguation queries (**200 queries total**).
 
 ---
 

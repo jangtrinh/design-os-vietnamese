@@ -1,11 +1,17 @@
 # DESIGN:OS Vietnamese (`vi-VN`) — Phiên bản v5.2 Đa Ngành Nghề (16 Kỹ Năng)
 
 > **Hệ sinh thái 16 Kỹ năng Ngôn ngữ, Hệ thống Thiết kế Giao diện (Design System), Copywriting Đa Ngành, Sư phạm 7 Bậc học (Mầm non → Tiến sĩ) & Kiểm định Pháp lý Tự động cho AI Agent**
-> Xây dựng độc lập trên nền tảng **DESIGN:OS** và chuẩn tri thức **Universal Knowledge Master Contract (`UKMC.v1`)** với 16 kỹ năng chuyên sâu, 31 thanh điệu đối tượng (`registers`), 131 quy tắc kiểm định tĩnh, 489 cặp kiểm thử chuẩn (`golden pairs`) và 18 mô-đun tri thức xác thực mã hóa SHA-256.
+> Xây dựng độc lập trên nền tảng **DESIGN:OS** và chuẩn tri thức **Universal Knowledge Master Contract (`UKMC.v1`)** với 16 kỹ năng chuyên sâu, 31 giọng điệu theo đối tượng (`registers`), 139 quy tắc kiểm định tĩnh, 489 cặp kiểm thử chuẩn (`golden pairs`) và 18 mô-đun tri thức xác thực mã hóa SHA-256.
 
 [English Documentation (`README.md`)](README.md) · [Trang chủ GitHub Pages](https://jangtrinh.github.io/design-os-vietnamese/) · [Cookbook (`docs/cookbook.md`)](docs/cookbook.md) · [`llms.txt`](llms.txt)
 
-![DESIGN:OS Vietnamese v5.2 Multi-Industry Architecture](assets/design-os-vietnamese-architecture.svg)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/cover-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/cover-light.png">
+    <img src="docs/images/cover-light.png" alt="design:os by Jang" width="840">
+  </picture>
+</p>
 
 ---
 
@@ -48,10 +54,10 @@ python3 shared/scripts/validate_copy.py contract.md --domain finance,insurance,l
 python3 shared/scripts/check_i18n_parity.py ios/Localizable.xcstrings --json
 python3 shared/scripts/check_i18n_parity.py android/values/strings.xml android/values-vi/strings.xml --json
 
-# Kiểm định tính toàn vẹn tri thức UKMC.v1 (18 module, 65+ neo bằng chứng SHA-256)
+# Kiểm định tính toàn vẹn tri thức UKMC.v1 (18 module, 126 neo bằng chứng SHA-256)
 python3 tools/verify_ukmc.py
 
-# Chạy toàn bộ kiểm thử tự động (Unit Tests + 489 cặp Golden Evals + Skill Spec + UKMC Gate)
+# Chạy toàn bộ kiểm thử tự động (228 kiểm thử, cùng 489 cặp miền và 86 cặp ngữ cảnh, Skill Spec và UKMC Gate)
 python3 -m unittest discover -s tests -v
 ```
 
@@ -170,6 +176,6 @@ Kết hợp: `--context` dùng chung với `--register`, `--domain`, `--doctype`
 
 Tác giả: [Jang Trịnh](https://www.jang.work/?utm_source=github&utm_medium=readme&utm_campaign=design-os-vietnamese). Dự án, case study và bài viết khác tại [jang.work](https://www.jang.work/?utm_source=github&utm_medium=readme&utm_campaign=design-os-vietnamese).
 
-## Giấy phép (License)
+## Giá
 
-Phát hành theo giấy phép [PolyForm Shield License 1.0.0](LICENSE). Bản quyền © 2026 DESIGN:OS (Jang Trinh).
+Miễn phí (FREE).

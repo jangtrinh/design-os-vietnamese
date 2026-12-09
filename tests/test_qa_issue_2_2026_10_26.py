@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regression tests for GitHub Issue #2 (https://github.com/jangtrinh/design-os-vietnamese/issues/2)
-and comprehensive self-QA across all 10 skills and repository documentation."""
+and comprehensive self-QA across all 16 skills and repository documentation."""
 from __future__ import annotations
 
 import json
@@ -139,15 +139,16 @@ class Issue2CalqueDeduplicationTests(unittest.TestCase):
 
 
 class Issue2DocsAndPathHygieneTests(unittest.TestCase):
-    """Issue #2 Items 2, 3, 5: source-available wording, zero personal paths repo-wide, updated QA-FINDINGS.md."""
+    """Issue #2 Items 2, 3, 5: no open-source claim, zero personal paths repo-wide, updated QA-FINDINGS.md."""
 
-    def test_readme_uses_source_available_not_open_source(self) -> None:
+    def test_readme_does_not_claim_open_source(self) -> None:
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIsNone(
             re.search(r"open[- ]source", readme, re.IGNORECASE),
-            "README.md claims open-source; license is PolyForm Shield 1.0.0 (source-available)",
+            "README.md claims open-source",
         )
-        self.assertIn("source-available", readme)
+        self.assertNotIn("source-available", readme)
+        self.assertIn("**Price**: FREE.", readme)
 
     @staticmethod
     def _candidate_files() -> list[pathlib.Path]:

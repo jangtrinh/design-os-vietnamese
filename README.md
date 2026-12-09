@@ -1,15 +1,19 @@
-# DESIGN:OS Vietnamese (`design-os-vietnamese`) — v5.2 Multi-Industry Suite
+# DESIGN:OS Vietnamese (`design-os-vietnamese`): v5.2 Multi-Industry Suite
 
-**Sovereign Vietnamese (`vi-VN`) language, typography, UX design system, 7-tier pedagogy (Mầm non -> Tiến sĩ & GS/PGS), and 16-domain statutory compliance suite for AI coding agents.**
+**Vietnamese (`vi-VN`) language, typography, UX design system, 7-tier pedagogy (Mầm non -> Tiến sĩ & GS/PGS), and 16-domain statutory compliance suite for AI coding agents.**
 
-Equip Claude Code, OpenAI Codex, Gemini CLI, and Google Antigravity with 16 production skills, 31 audience registers, 100+ deterministic AST/regex rules, 489 golden evaluation pairs, and 18 `UKMC.v1` cryptographically verified knowledge modules.
+Equip Claude Code, OpenAI Codex, Gemini CLI, and Google Antigravity with 16 production skills, 31 audience registers, 139 deterministic regex rules, 489 golden evaluation pairs, and 18 `UKMC.v1` cryptographically verified knowledge modules.
 
 <p align="center">
-  <img src="assets/design-os-vietnamese-architecture.svg" alt="DESIGN:OS Vietnamese v5.2 Multi-Industry Architecture and 16-Skill Matrix" width="840">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/cover-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/cover-light.png">
+    <img src="docs/images/cover-light.png" alt="design:os by Jang" width="840">
+  </picture>
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm_Shield_1.0.0-202020?style=flat-square&labelColor=202020&color=444444" alt="PolyForm Shield License 1.0.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/FREE-202020?style=flat-square&labelColor=202020&color=444444" alt="FREE"></a>
   <img src="https://img.shields.io/badge/Claude_Code_%C2%B7_Codex_%C2%B7_Gemini_%C2%B7_Antigravity-16_skills-202020?style=flat-square&labelColor=202020&color=444444" alt="Compatible AI coding agents and 16 skills">
   <a href="commands/doctor.md"><img src="https://img.shields.io/badge/diagnostics-%2Fdoctor-202020?style=flat-square&labelColor=202020&color=444444" alt="Doctor diagnostic slash command"></a>
   <a href="llms.txt"><img src="https://img.shields.io/badge/GEO-llms.txt-202020?style=flat-square&labelColor=202020&color=444444" alt="GEO llms.txt index for AI search"></a>
@@ -28,7 +32,7 @@ Equip Claude Code, OpenAI Codex, Gemini CLI, and Google Antigravity with 16 prod
 Generic LLMs treat Vietnamese (`vi-VN`) as word-by-word translated English. In production software and regulated industries, that produces four systemic failure modes:
 
 1. **Translationese & Syntactic Calques**: Literal English-to-Vietnamese phrasing (*"Làm ơn nhập của bạn mật khẩu"*, *"Như một người dùng, tôi muốn..."*, *"Thực hiện một quyết định"*) that breaks native trust.
-2. **Stacked Diacritic Clipping & UI Expansion**: Vietnamese combines base vowels with circumflex/breve/horn modifiers (`ă, â, ê, ô, ơ, ư`) and five tone marks (`Ấ, Ệ, Ữ, Ợ`), increasing vertical glyph bounds by **25–35%** and expanding string length by **22–38%** over English.
+2. **Stacked Diacritic Clipping & UI Expansion**: Vietnamese combines base vowels with circumflex/breve/horn modifiers (`ă, â, ê, ô, ơ, ư`) and five tone marks (`Ấ, Ệ, Ữ, Ợ`), increasing vertical glyph bounds by **25-35%** and expanding string length by **22-38%** over English.
 3. **Encoding & ICU Localization Bugs**: Decomposed Unicode `NFD` from macOS clipboard/filesystems breaks search and regex; `one`/`other` ICU plural branches fail because Vietnamese uses only `other` (`CLDR`).
 4. **Statutory & Multi-Industry Regulatory Violations**: Unsubstantiated superlatives (`Luật số 75/2025/QH15`), conflated educational grading scales across the **7-Tier Pedagogy Continuum** (`VBHN 01/VBHN-BGDĐT`, `TT 27/2020`, `TT 22/2021`, `TT 04/2022`, `TT 08/2021`, `TT 23/2021`, `TT 18/2021`, `QĐ 37/2018/QĐ-TTg`), missing TPCN disclaimers (`NĐ 15/2018/NĐ-CP`), commercial penalty caps over 8% (`Luật Thương mại 2005 Điều 301`), opaque hotel `++` pricing (`Luật Du lịch 2017 Điều 50`), and discriminatory JDs or sub-85% probation wages (`Bộ luật Lao động 2019 Điều 8, Điều 26`).
 
@@ -36,9 +40,9 @@ Generic LLMs treat Vietnamese (`vi-VN`) as word-by-word translated English. In p
 | :--- | :--- | :--- |
 | **Linguistic & Tone Engine** | Literal calques, mixed tone styles (`hoà` vs `hòa`), decomposed NFD bugs | Deterministic `validate_copy.py` linter (`NFC001`, `CAL001`, `SYN001`, `TONE001`) |
 | **UI/UX & i18n Engineering** | Clipped stacked diacritics and broken `one`/`other` ICU plurals | Stacked-diacritic line-height tokens, `U+00A0` binding, `check_i18n_parity.py` & `check_font_coverage.py` |
-| **Pedagogy Continuum** | Confuses K-12 rankings, undergraduate theses, and doctoral dissertations | Full 7-Tier MOET & VQF Continuum (Preschool `Mầm non` -> Doctoral `Tiến sĩ & GS/PGS`, `EDU001`–`EDU012`) |
+| **Pedagogy Continuum** | Confuses K-12 rankings, undergraduate theses, and doctoral dissertations | Full 7-Tier MOET & VQF Continuum (Preschool `Mầm non` -> Doctoral `Tiến sĩ & GS/PGS`, `EDU001`-`EDU012`) |
 | **Multi-Industry Compliance** | Hallucinates repealed circulars (TT 200, BLLĐ 2012, BLDS 2005, DVC mức độ 4) | 16 domain rule engines (`UX`, `LND`, `TECH`, `BIZ`, `FIN`, `EDU`, `MED`, `LEG`, `HOS`, `HR`, `REA`, `ECOM`, `GOV`, `INS`, `SEC`, `MEDJ`) |
-| **Epistemic Provenance** | Unverifiable prose summaries with zero source hashes | 18 `UKMC.v1` modules with 65+ SHA-256 anchors (`STOP_SUFFICIENT`) & [`PRIVACY.md`](PRIVACY.md) zero telemetry |
+| **Epistemic Provenance** | Unverifiable prose summaries with zero source hashes | 18 `UKMC.v1` modules with 126 anchors and 65 verified claims (`STOP_SUFFICIENT`) & [`PRIVACY.md`](PRIVACY.md) zero telemetry |
 
 ---
 
@@ -109,26 +113,30 @@ repos:
 
 ## What it makes
 
-Every deliverable generated or audited by `design-os-vietnamese` is backed by a deterministic Python 3.9+ standard-library linter and 489 golden evaluation pairs (`evals/*/pairs.jsonl`).
+Every deliverable generated or audited by `design-os-vietnamese` is backed by a deterministic Python 3.9+ standard-library linter and 489 golden evaluation pairs (`evals/vietnamese-*/` and `evals/vn-design-system-ux/`).
+
+<p align="center">
+  <img src="assets/design-os-vietnamese-architecture.svg" alt="design:os by Jang" width="840">
+</p>
 
 | # | Skill | Domain & Target Artifacts | Domain Rule Engine | Key Reference Modules |
 | :--- | :--- | :--- | :--- | :--- |
-| **1** | [`vn-design-system-ux`](skills/vn-design-system-ux/SKILL.md) | **Design Tokens, Typography, UI Microcopy & i18n**: line-height gates, character caps, empty/loading/error states, passkeys, AI streaming UX, `U+00A0` compound-word binding | `rules_ux.py` (`UX001`–`UX007`) | `design-tokens-vi.md`, `microcopy-states.md`, `glossary.md`, `banned-phrases.md` |
-| **2** | [`vietnamese-landing-copy`](skills/vietnamese-landing-copy/SKILL.md) | **Landing Pages, SaaS, E-Commerce & Real Estate**: Hero formulas, value props, pricing tables, CTAs, Luật Quảng cáo 75/2025 & NĐ 98/2020 compliance | `rules_landing.py` (`LND001`–`LND004`) | `vertical-playbooks.md`, `legal-copy.md`, `register-guide.md`, `examples.md` |
-| **3** | [`vietnamese-tech-writing`](skills/vietnamese-tech-writing/SKILL.md) | **Developer Docs, API Specs, Runbooks, Changelogs, ADRs & Surveys**: Code-switching rules, CLI/SDK docs, postmortems, Likert scales | `rules_tech.py` (`ENG001`–`ENG008`, `PROD002`–`PROD004`) | `code-switching.md`, `i18n-hazards.md`, `survey-design.md`, `doc-registers.md` |
-| **4** | [`vietnamese-business-comms`](skills/vietnamese-business-comms/SKILL.md) | **B2B Emails, Zalo OA/ZNS, Proposals & Administrative *Công văn***: Nghị định 30/2020/NĐ-CP format, Nghị định 13/2023/NĐ-CP PDPD consent | `rules_business.py` (`ADMIN001`, `ZNS001`–`ZNS002`, `SALES001`–`SALES004`, `MKT001`–`MKT003`, `SPAM001`) | `admin-decree-30.md`, `b2b-xung-ho.md`, `channel-guide.md`, `promo-law.md` |
-| **5** | [`vietnamese-finance-copy`](skills/vietnamese-finance-copy/SKILL.md) | **Fintech, Banking, Tax, Invoices & Financial Reports**: Thông tư 99/2025/TT-BTC (replacing TT 200), Nghị định 70/2025/NĐ-CP e-invoices, VietQR/Napas | `rules_finance.py` (`FIN001`–`FIN009`) | `fintech-ekyc-vietqr.md`, `statement-formatting.md`, `statement-terminology.md`, `financial-promotion.md` |
-| **6** | [`vietnamese-education-copy`](skills/vietnamese-education-copy/SKILL.md) | **Full 7-Tier Pedagogy Continuum (Mầm non -> Tiểu học -> THCS/THPT -> GDNN -> Đại học -> Thạc sĩ -> Tiến sĩ & GS/PGS)**: VBHN 01, TT 27/2020, TT 22/2021, TT 04/2022, TT 08/2021, TT 23/2021, TT 18/2021, QĐ 37/2018 | `rules_education.py` (`EDU001`–`EDU012`) | `preschool-to-postgrad-continuum.md`, `grading-terminology.md`, `edtech-pedagogy.md`, `doc-registers.md` |
-| **7** | [`vietnamese-healthcare-copy`](skills/vietnamese-healthcare-copy/SKILL.md) | **Clinical EMR, E-Prescriptions, Hospital Discharge & Pharma/TPCN Compliance**: Luật KCB 15/2023/QH15, TT 32/2023/TT-BYT, NĐ 15/2018/NĐ-CP | `rules_healthcare.py` (`MED001`–`MED007`) | `clinical-and-emr-writing.md`, `pharma-and-tpcn-compliance.md`, `patient-communication.md`, `qa-checklist.md` |
-| **8** | [`vietnamese-legal-contracts`](skills/vietnamese-legal-contracts/SKILL.md) | **Civil, Commercial & Labor Contracts, NDAs, Terms of Service & Privacy Notices**: BLDS 2015, Luật Thương mại 2005 (8% penalty cap), Luật BVQLNTD 2023 | `rules_legal.py` (`LEG001`–`LEG007`) | `contract-drafting-blds-ltt.md`, `labor-and-ip-clauses.md`, `pdpd-and-consumer-protection.md` |
-| **9** | [`vietnamese-hospitality-travel`](skills/vietnamese-hospitality-travel/SKILL.md) | **5-Star Hotels, Resorts, Aviation, OTA Booking & Culinary/F&B**: Luật Du lịch 2017 (Điều 50), transparent `++` pricing, TT 14/2015 & 19/2023 aviation rights | `rules_hospitality.py` (`HOS001`–`HOS006`) | `hotel-and-resort-standards.md`, `aviation-and-tour-policies.md`, `fnb-and-culinary-copy.md` |
-| **10** | [`vietnamese-hr-recruitment`](skills/vietnamese-hr-recruitment/SKILL.md) | **Job Descriptions (JD), Offer Letters, Labor Contracts, Probation & BHXH/PIT**: Bộ luật Lao động 2019 (Điều 8, 17, 20, 25, 26), Luật BHXH 41/2024/QH15 | `rules_hr.py` (`HR001`–`HR006`) | `labor-code-and-offer-letters.md`, `jd-and-employer-branding.md`, `okr-kpi-and-performance-review.md` |
-| **11** | [`vietnamese-real-estate-construction`](skills/vietnamese-real-estate-construction/SKILL.md) | **Real Estate, Property Development & Construction BOQ**: Luật KDBĐS 2023 (<=5% deposit cap Art. 23, 30%/70%/95% off-plan schedule Art. 25), Luật Đất đai 2024, Luật Nhà ở 2023 (`thông thủy` & 2% maintenance fund) | `rules_realestate.py` (`REA001`–`REA006`) | `luat-kinh-doanh-bds-2023.md`, `luat-dat-dai-2024-va-nha-o-2023.md`, `construction-boq-and-calques.md` |
-| **12** | [`vietnamese-ecommerce-retail`](skills/vietnamese-ecommerce-retail/SKILL.md) | **E-Commerce, Omnichannel Retail & Consumer Law**: NĐ 52/2013 & 85/2021 (`Đã thông báo` vs `Đã đăng ký Bộ Công Thương`), NĐ 128/2024 (<=50% promo cap), Luật BVQLNTD 2023, NĐ 43/2017 & 111/2021 labels | `rules_ecommerce.py` (`ECOM001`–`ECOM006`) | `tmdt-nd52-nd85-va-bct.md`, `khuyen-mai-nd81-nd128-va-bvqlntd.md`, `ecommerce-logistics-and-calques.md` |
-| **13** | [`vietnamese-government-public-service`](skills/vietnamese-government-public-service/SKILL.md) | **E-Government, Public Services (DVC) & VNeID**: NĐ 42/2022 (`DVC trực tuyến toàn trình / một phần`), Luật Căn cước 2023 (`Thẻ căn cước`), NĐ 69/2024 (`VNeID Mức độ 1 / 2`), Luật Cư trú 2020 (no paper `Sổ hộ khẩu`) | `rules_gov.py` (`GOV001`–`GOV006`) | `dvc-truc-tuyen-nd42-2022.md`, `luat-can-cuoc-2023-va-vneid-nd69.md`, `luat-cu-tru-bo-so-ho-khau-giay.md` |
-| **14** | [`vietnamese-insurance-insurtech`](skills/vietnamese-insurance-insurtech/SKILL.md) | **Life, Health, Motor Insurance & Bancassurance**: Luật KDBH 2022 & TT 67/2023/TT-BTC (21-day free-look Art. 35, affirmative exclusion disclosure Art. 19, 15-day payout Art. 31, anti-deposit disguise) | `rules_insurance.py` (`INS001`–`INS006`) | `luat-kinh-doanh-bao-hiem-2022.md`, `thong-tu-67-2023-bancassurance.md`, `insurance-terminology-and-calques.md` |
-| **15** | [`vietnamese-cybersecurity-infosec`](skills/vietnamese-cybersecurity-infosec/SKILL.md) | **Cybersecurity, SOC Advisories, ATTT Level 1–5 & 72h Breach Notice**: NĐ 13/2023/NĐ-CP Art. 23 (<=72h breach report to A05 Bộ Công an), NĐ 85/2016 & TT 12/2022 (`ATTT Cấp độ 1–5`), VNCERT/NCSC CVE alerts | `rules_cybersecurity.py` (`SEC001`–`SEC006`) | `ung-cuu-su-co-pdpd-72h-a05.md`, `attt-cap-do-1-5-nd85-tt12.md`, `infosec-terminology-and-calques.md` |
-| **16** | [`vietnamese-media-journalism-pr`](skills/vietnamese-media-journalism-pr/SKILL.md) | **Press Releases, Journalism Ethics, Corrections & Crisis PR**: Luật Báo chí 2016 & NĐ 147/2024 (Press vs ICP), Art. 42 press corrections, presumption of innocence (`nghi phạm / bị can / bị cáo`), Luật Trẻ em 2016 | `rules_media.py` (`MEDJ001`–`MEDJ006`) | `luat-bao-chi-2016-va-nd147-2024.md`, `suy-doan-vo-toi-va-bao-ve-tre-em.md`, `press-release-and-crisis-pr.md` |
+| **1** | [`vn-design-system-ux`](skills/vn-design-system-ux/SKILL.md) | **Design Tokens, Typography, UI Microcopy & i18n**: line-height gates, character caps, empty/loading/error states, passkeys, AI streaming UX, `U+00A0` compound-word binding | `rules_ux.py` (`UX001`-`UX007`) | `design-tokens-vi.md`, `microcopy-states.md`, `glossary.md`, `banned-phrases.md` |
+| **2** | [`vietnamese-landing-copy`](skills/vietnamese-landing-copy/SKILL.md) | **Landing Pages, SaaS, E-Commerce & Real Estate**: Hero formulas, value props, pricing tables, CTAs, Luật Quảng cáo 75/2025 & NĐ 98/2020 compliance | `rules_landing.py` (`LND001`-`LND004`) | `vertical-playbooks.md`, `legal-copy.md`, `register-guide.md`, `examples.md` |
+| **3** | [`vietnamese-tech-writing`](skills/vietnamese-tech-writing/SKILL.md) | **Developer Docs, API Specs, Runbooks, Changelogs, ADRs & Surveys**: Code-switching rules, CLI/SDK docs, postmortems, Likert scales | `rules_tech.py` (`ENG001`-`ENG008`, `PROD002`-`PROD004`) | `code-switching.md`, `i18n-hazards.md`, `survey-design.md`, `doc-registers.md` |
+| **4** | [`vietnamese-business-comms`](skills/vietnamese-business-comms/SKILL.md) | **B2B Emails, Zalo OA/ZNS, Proposals & Administrative *Công văn***: Nghị định 30/2020/NĐ-CP format, Nghị định 13/2023/NĐ-CP PDPD consent | `rules_business.py` (`ADMIN001`, `ZNS001`-`ZNS002`, `SALES001`-`SALES004`, `MKT001`-`MKT003`, `SPAM001`) | `admin-decree-30.md`, `b2b-xung-ho.md`, `channel-guide.md`, `promo-law.md` |
+| **5** | [`vietnamese-finance-copy`](skills/vietnamese-finance-copy/SKILL.md) | **Fintech, Banking, Tax, Invoices & Financial Reports**: Thông tư 99/2025/TT-BTC (replacing TT 200), Nghị định 70/2025/NĐ-CP e-invoices, VietQR/Napas | `rules_finance.py` (`FIN001`-`FIN009`) | `fintech-ekyc-vietqr.md`, `statement-formatting.md`, `statement-terminology.md`, `financial-promotion.md` |
+| **6** | [`vietnamese-education-copy`](skills/vietnamese-education-copy/SKILL.md) | **Full 7-Tier Pedagogy Continuum (Mầm non -> Tiểu học -> THCS/THPT -> GDNN -> Đại học -> Thạc sĩ -> Tiến sĩ & GS/PGS)**: VBHN 01, TT 27/2020, TT 22/2021, TT 04/2022, TT 08/2021, TT 23/2021, TT 18/2021, QĐ 37/2018 | `rules_education.py` (`EDU001`-`EDU012`) | `preschool-to-postgrad-continuum.md`, `grading-terminology.md`, `edtech-pedagogy.md`, `doc-registers.md` |
+| **7** | [`vietnamese-healthcare-copy`](skills/vietnamese-healthcare-copy/SKILL.md) | **Clinical EMR, E-Prescriptions, Hospital Discharge & Pharma/TPCN Compliance**: Luật KCB 15/2023/QH15, TT 32/2023/TT-BYT, NĐ 15/2018/NĐ-CP | `rules_healthcare.py` (`MED001`-`MED007`) | `clinical-and-emr-writing.md`, `pharma-and-tpcn-compliance.md`, `patient-communication.md`, `qa-checklist.md` |
+| **8** | [`vietnamese-legal-contracts`](skills/vietnamese-legal-contracts/SKILL.md) | **Civil, Commercial & Labor Contracts, NDAs, Terms of Service & Privacy Notices**: BLDS 2015, Luật Thương mại 2005 (8% penalty cap), Luật BVQLNTD 2023 | `rules_legal.py` (`LEG001`-`LEG007`) | `contract-drafting-blds-ltt.md`, `labor-and-ip-clauses.md`, `pdpd-and-consumer-protection.md` |
+| **9** | [`vietnamese-hospitality-travel`](skills/vietnamese-hospitality-travel/SKILL.md) | **5-Star Hotels, Resorts, Aviation, OTA Booking & Culinary/F&B**: Luật Du lịch 2017 (Điều 50), transparent `++` pricing, TT 14/2015 & 19/2023 aviation rights | `rules_hospitality.py` (`HOS001`-`HOS006`) | `hotel-and-resort-standards.md`, `aviation-and-tour-policies.md`, `fnb-and-culinary-copy.md` |
+| **10** | [`vietnamese-hr-recruitment`](skills/vietnamese-hr-recruitment/SKILL.md) | **Job Descriptions (JD), Offer Letters, Labor Contracts, Probation & BHXH/PIT**: Bộ luật Lao động 2019 (Điều 8, 17, 20, 25, 26), Luật BHXH 41/2024/QH15 | `rules_hr.py` (`HR001`-`HR006`) | `labor-code-and-offer-letters.md`, `jd-and-employer-branding.md`, `okr-kpi-and-performance-review.md` |
+| **11** | [`vietnamese-real-estate-construction`](skills/vietnamese-real-estate-construction/SKILL.md) | **Real Estate, Property Development & Construction BOQ**: Luật KDBĐS 2023 (<=5% deposit cap Art. 23, 30%/70%/95% off-plan schedule Art. 25), Luật Đất đai 2024, Luật Nhà ở 2023 (`thông thủy` & 2% maintenance fund) | `rules_realestate.py` (`REA001`-`REA006`) | `luat-kinh-doanh-bds-2023.md`, `luat-dat-dai-2024-va-nha-o-2023.md`, `construction-boq-and-calques.md` |
+| **12** | [`vietnamese-ecommerce-retail`](skills/vietnamese-ecommerce-retail/SKILL.md) | **E-Commerce, Omnichannel Retail & Consumer Law**: NĐ 52/2013 & 85/2021 (`Đã thông báo` vs `Đã đăng ký Bộ Công Thương`), NĐ 128/2024 (<=50% promo cap), Luật BVQLNTD 2023, NĐ 43/2017 & 111/2021 labels | `rules_ecommerce.py` (`ECOM001`-`ECOM006`) | `tmdt-nd52-nd85-va-bct.md`, `khuyen-mai-nd81-nd128-va-bvqlntd.md`, `ecommerce-logistics-and-calques.md` |
+| **13** | [`vietnamese-government-public-service`](skills/vietnamese-government-public-service/SKILL.md) | **E-Government, Public Services (DVC) & VNeID**: NĐ 42/2022 (`DVC trực tuyến toàn trình / một phần`), Luật Căn cước 2023 (`Thẻ căn cước`), NĐ 69/2024 (`VNeID Mức độ 1 / 2`), Luật Cư trú 2020 (no paper `Sổ hộ khẩu`) | `rules_gov.py` (`GOV001`-`GOV006`) | `dvc-truc-tuyen-nd42-2022.md`, `luat-can-cuoc-2023-va-vneid-nd69.md`, `luat-cu-tru-bo-so-ho-khau-giay.md` |
+| **14** | [`vietnamese-insurance-insurtech`](skills/vietnamese-insurance-insurtech/SKILL.md) | **Life, Health, Motor Insurance & Bancassurance**: Luật KDBH 2022 & TT 67/2023/TT-BTC (21-day free-look Art. 35, affirmative exclusion disclosure Art. 19, 15-day payout Art. 31, anti-deposit disguise) | `rules_insurance.py` (`INS001`-`INS006`) | `luat-kinh-doanh-bao-hiem-2022.md`, `thong-tu-67-2023-bancassurance.md`, `insurance-terminology-and-calques.md` |
+| **15** | [`vietnamese-cybersecurity-infosec`](skills/vietnamese-cybersecurity-infosec/SKILL.md) | **Cybersecurity, SOC Advisories, ATTT Level 1-5 & 72h Breach Notice**: NĐ 13/2023/NĐ-CP Art. 23 (<=72h breach report to A05 Bộ Công an), NĐ 85/2016 & TT 12/2022 (`ATTT Cấp độ 1-5`), VNCERT/NCSC CVE alerts | `rules_cybersecurity.py` (`SEC001`-`SEC006`) | `ung-cuu-su-co-pdpd-72h-a05.md`, `attt-cap-do-1-5-nd85-tt12.md`, `infosec-terminology-and-calques.md` |
+| **16** | [`vietnamese-media-journalism-pr`](skills/vietnamese-media-journalism-pr/SKILL.md) | **Press Releases, Journalism Ethics, Corrections & Crisis PR**: Luật Báo chí 2016 & NĐ 147/2024 (Press vs ICP), Art. 42 press corrections, presumption of innocence (`nghi phạm / bị can / bị cáo`), Luật Trẻ em 2016 | `rules_media.py` (`MEDJ001`-`MEDJ006`) | `luat-bao-chi-2016-va-nd147-2024.md`, `suy-doan-vo-toi-va-bao-ve-tre-em.md`, `press-release-and-crisis-pr.md` |
 
 ---
 
@@ -143,11 +151,11 @@ Every skill bundles three zero-dependency Python 3.9+ CLI tools synchronized fro
 | `CAL001` | `ERROR`/`WARN` | Flags literal English-to-Vietnamese calques (`làm ơn nhập của bạn mật khẩu`, `làm ơn` + verb, verb + `của bạn` + noun, `tiến hành đăng nhập`, `viết ra giấy`, `chạy trên 1 hệ thống`, `giết process`, `lần thử mù`). Ambiguous words (`có mặt`, `giữ vững`, `nằm trong`, `dòng chảy`, `không thương lượng`, `7 trên 11`) are flagged as `WARN` only in the abstract sense |
 | `SYN001` | `WARN` | Flags syntactic translationese word order (`như một..., tôi muốn`, `nó là quan trọng để`, `chỉ vì … nên là`, `bắt đầu bằng việc`) and adversity passive `bị` paired with a positive outcome (`bị hủy thành công`, `bị nâng cấp`) |
 | `CAL002` | `WARN` | Heuristic: a sentence that hangs two or more abstract nouns (`đường đi`, `dòng chảy`, `danh tính`, `vị trí`, `tầng`) on physical verbs (`nằm`, `đứng`, `đặt`, `giữ`, `mang`, `đi`) and names no concrete object. Expect some false positives; silence with `<!-- vlc-disable: CAL002 -->` |
-| `PLAIN001`–`PLAIN007` | `WARN` (`ERROR` with `--context doc-for-executives`) | Plain-tone checks on prose files: sentences over 25 words, audit labels (`FACT`, `INFERENCE`, `ASSUMPTION`, `UNKNOWN`) left in prose, meta openers (`Bản đánh giá này`, `Lưu ý:`), filler (`điều này`, `một cách`, `thực hiện`, `tiến hành`), `không chỉ … mà còn`, dash asides and stacked parentheses. See [Plain Vietnamese](#plain-tone-plain001plain007) |
+| `PLAIN001`-`PLAIN007` | `WARN` (`ERROR` with `--context doc-for-executives`) | Plain-tone checks on prose files: sentences over 25 words, audit labels (`FACT`, `INFERENCE`, `ASSUMPTION`, `UNKNOWN`) left in prose, meta openers (`Bản đánh giá này`, `Lưu ý:`), filler (`điều này`, `một cách`, `thực hiện`, `tiến hành`), `không chỉ … mà còn`, dash asides and stacked parentheses. See [Plain Vietnamese](#plain-tone-plain001plain007) |
 | `LAW001` | `ERROR` | Flags unsubstantiated superlatives (`số 1`, `tốt nhất`, `duy nhất`, `100%`) unless backed by `<!-- proof: ... -->` or negated |
 | `DIA001` | `ERROR` | Detects unaccented Vietnamese prose across 140+ multi-word phrases |
 | `TONE001` | `WARN` | Enforces document-wide consistency between `kiểu mới` (`hoà, thuỷ`) and `kiểu cũ` (`hòa, thủy`) (`--fix-tone new\|old`) |
-| `NUM001`–`NUM004` | `ERROR`/`WARN` | Period thousands (`1.250.000 ₫`), comma decimals (`3,5%`), and superscript `m²`/`m³` (with hardware chip guard for `Apple M2/M3`, `SSD M.2`, `BMW M2/M3`) |
+| `NUM001`-`NUM004` | `ERROR`/`WARN` | Period thousands (`1.250.000 ₫`), comma decimals (`3,5%`), and superscript `m²`/`m³` (with hardware chip guard for `Apple M2/M3`, `SSD M.2`, `BMW M2/M3`) |
 | `DATE001` / `PHONE001` | `ERROR` | Flags US `MM/dd/yyyy` dates and redundant trunk zero `+84 (0)9...` |
 | `ICU001` / `ICU002` | `ERROR` | Multi-line ICU plural block parser (`other`-only) and translated placeholder detector (`{tên}`) |
 | `PRO001` / `PRO002` | `ERROR`/`WARN` | Enforces pronoun consistency across **31 audience registers** (`ux-microcopy`, `edu-preschool`, `edu-postgrad`, `healthcare-clinical`, `legal-contract`, `hospitality-luxury`, `hr-candidate`, `realestate-luxury`, `ecommerce-shopper`, `public-citizen`, `insurance-policyholder`, `infosec-advisory`, `crisis-comms`, etc.) |
@@ -168,7 +176,7 @@ python3 shared/scripts/check_i18n_parity.py android/values/strings.xml android/v
 
 Inline suppression directives are supported for verified exceptions: `<!-- vncopy-disable: LAW001 -->` (file/block), `<!-- vncopy-disable-line: LAW001 -->` (specific rule on line), or `<!-- vncopy-disable-line -->` (all rules on line; `vlc-disable` alias also supported).
 
-### Plain tone (`PLAIN001`–`PLAIN007`)
+### Plain tone (`PLAIN001`-`PLAIN007`)
 
 A text can pass every rule above and still read as long-winded and machine-written. The `PLAIN` family checks the habits behind that impression. It runs on prose files (`.md`, `.mdx`, `.markdown`, `.txt`, stdin); text inside backticks, code fences and URLs is ignored, and headings, table rows, quoted lines and front matter are skipped. A sentence with no Vietnamese letter (an English paragraph) is not judged.
 
@@ -182,7 +190,7 @@ A text can pass every rule above and still read as long-winded and machine-writt
 | `PLAIN006` | A spaced dash (`—`, `–`) is used as an aside; number ranges such as `10 – 20` are skipped | `WARN` |
 | `PLAIN007` | A sentence holds more than two parentheses | `WARN` |
 
-All seven become errors when you declare an executive reader (`--context doc-for-executives`) and are switched off by the casual chat presets (`chat-close-friend`, `chat-colleague`). `--strict` already exits non-zero on any warning. The phrase list for `PLAIN002`–`PLAIN004` is a table in [`shared/references/plain-vietnamese.md`](shared/references/plain-vietnamese.md), together with before/after pairs that the test suite executes; add a row to extend it. Silence a rule with `<!-- vlc-disable: PLAIN001 -->` (file) or `<!-- vlc-disable-line: PLAIN004 -->` (line).
+All seven become errors when you declare an executive reader (`--context doc-for-executives`) and are switched off by the casual chat presets (`chat-close-friend`, `chat-colleague`). `--strict` already exits non-zero on any warning. The phrase list for `PLAIN002`-`PLAIN004` is a table in [`shared/references/plain-vietnamese.md`](shared/references/plain-vietnamese.md), together with before/after pairs that the test suite executes; add a row to extend it. Silence a rule with `<!-- vlc-disable: PLAIN001 -->` (file) or `<!-- vlc-disable-line: PLAIN004 -->` (line).
 
 ```bash
 python3 shared/scripts/validate_copy.py report.md
@@ -196,11 +204,11 @@ The validator checks form. It cannot tell whether an article makes its point or 
 
 ### Writing context (`--context`)
 
-`--register` models an **organisation → customer** voice. `--context <preset>` models **one person writing to a specific person**: a chat with friends, an email to the boss, a job application, a document for executives or for engineers. A preset is a bundle of five facets (`relation`, `closeness`, `channel`, `purpose`, `reader`) defined in [`shared/references/context-matrix.md`](shared/references/context-matrix.md). It turns on rules `CTX001`–`CTX005` and turns **off** rules that do not suit the situation; real defects (`NFC001`, `ENC001`, mixed `quý khách`/`bạn` via `PRO001`) always stay on. Word lists and presets are conventions, not statute (evidence class `proposed`).
+`--register` models an **organisation → customer** voice. `--context <preset>` models **one person writing to a specific person**: a chat with friends, an email to the boss, a job application, a document for executives or for engineers. A preset is a bundle of five facets (`relation`, `closeness`, `channel`, `purpose`, `reader`) defined in [`shared/references/context-matrix.md`](shared/references/context-matrix.md). It turns on rules `CTX001`-`CTX005` and turns **off** rules that do not suit the situation; real defects (`NFC001`, `ENC001`, mixed `quý khách`/`bạn` via `PRO001`) always stay on. Word lists and presets are conventions, not statute (evidence class `proposed`).
 
 | Preset | Situation | Rules on (`CTX`) | Relaxed (off) |
 | :--- | :--- | :--- | :--- |
-| `chat-close-friend` | Chat with a close friend | `CTX001` | `DIA001` `CAL001` `LAW001` `SYN001` `CAL002` `NUM002` `NUM004` `TONE001` `CTX003` `PLAIN001`–`PLAIN007` |
+| `chat-close-friend` | Chat with a close friend | `CTX001` | `DIA001` `CAL001` `LAW001` `SYN001` `CAL002` `NUM002` `NUM004` `TONE001` `CTX003` `PLAIN001`-`PLAIN007` |
 | `chat-colleague` | Colleague chat (Slack/Zalo group) | `CTX001` | same as above except `NUM002` (amounts are business data between colleagues) |
 | `chat-to-manager` | Message to the boss | `CTX001` `CTX002` `CTX003` | — |
 | `email-to-manager` | Email to the boss / a superior | `CTX001` `CTX002` `CTX003` `CTX004` | — |
@@ -274,16 +282,24 @@ rm -rf /tmp/design-os-vietnamese
 
 ## How it works
 
-1. **Intent & Register Routing** — Your AI agent matches the prompt against `skills/<skill>/SKILL.md` and selects one of the **31 audience registers** (`shared/references/register-matrix.md`).
-2. **Progressive Context Loading** — Only the target `SKILL.md` (~150 lines) loads initially; domain playbooks, templates, and `UKMC.v1` knowledge modules load on demand.
-3. **Deterministic Static Linting** — `validate_copy.py`, `check_i18n_parity.py`, and `check_font_coverage.py` execute locally in <100ms with zero network calls.
-4. **Epistemic & Repo Verification** — `python3 tools/verify_ukmc.py` and `python3 scripts/self_check.py` verify all 18 `UKMC.v1` modules (`65+ SHA-256 anchors`, `STOP_SUFFICIENT`) and 489 golden evaluation pairs.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/flow-light.png">
+    <img src="docs/images/flow-light.png" alt="design:os by Jang" width="840">
+  </picture>
+</p>
+
+1. **Intent & Register Routing**: Your AI agent matches the prompt against `skills/<skill>/SKILL.md` and selects one of the **31 audience registers** (`shared/references/register-matrix.md`).
+2. **Progressive Context Loading**: Only the target `SKILL.md` (~150 lines) loads initially; domain playbooks, templates, and `UKMC.v1` knowledge modules load on demand.
+3. **Deterministic Static Linting**: `validate_copy.py`, `check_i18n_parity.py`, and `check_font_coverage.py` execute locally in <100ms with zero network calls.
+4. **Epistemic & Repo Verification**: `python3 tools/verify_ukmc.py` and `python3 scripts/self_check.py` verify all 18 `UKMC.v1` modules (`126 anchors and 65 verified claims`, `STOP_SUFFICIENT`) and 489 golden evaluation pairs.
 
 ### What loads when
 
 | File | Loaded when |
 | :--- | :--- |
-| `skills/<skill>/SKILL.md` | Always (~140–185 lines) — domain workflow, register matrix, and rule triggers |
+| `skills/<skill>/SKILL.md` | Always (~140-185 lines): domain workflow, register matrix, and rule triggers |
 | `skills/<skill>/references/*.md` | On demand when drafting or auditing specific domain artifacts |
 | `docs/cookbook.md` | When selecting multi-step prompt recipes across the 16 Vietnamese skills |
 | `commands/doctor.md` / `prompts/doctor.md` | Only when running `/doctor` diagnostics |
@@ -319,7 +335,7 @@ design-os-vietnamese/
 ├── CODE_OF_CONDUCT.md              # Contributor Covenant code of conduct
 ├── CHANGELOG.md                    # Release history
 ├── llms.txt                        # Root GEO / LLM discovery index
-├── LICENSE                         # PolyForm Shield License 1.0.0
+├── LICENSE
 ├── README.vi.md                    # Vietnamese documentation
 └── README.md
 ```
@@ -331,8 +347,8 @@ design-os-vietnamese/
 ### It's working if...
 
 - `python3 scripts/self_check.py` prints `ok: design-os-vietnamese self-check passed (16 skills, 18 UKMC.v1 modules)` and exits `0`.
-- `python3 -m unittest discover -s tests -v` runs all **42+ tests** (including all QA regression tests across PR #1 & Issue #2 and 489 golden evaluation pairs) and prints `OK`.
-- `python3 tools/verify_ukmc.py` prints `files: 18 · anchors: 66 · failures: 0 · Decision: STOP_SUFFICIENT`.
+- `python3 -m unittest discover -s tests -v` runs all **228 tests**, plus 489 domain pairs and 86 context pairs, and prints `OK`.
+- `python3 tools/verify_ukmc.py` prints `files: 18 · anchors: 126 · failures: 0 · Decision: STOP_SUFFICIENT`.
 - Network traffic during execution remains zero (guaranteed by [`PRIVACY.md`](PRIVACY.md)).
 
 ### When not to use
@@ -348,7 +364,7 @@ design-os-vietnamese/
 `design-os-vietnamese` combines 16 domain-specialized agent skills with `validate_copy.py`, a deterministic Python 3.9+ linter that flags English calques (`CAL001`), syntactic translationese (`SYN001`), decomposed Unicode `NFD` (`NFC001`), mixed tone placement (`TONE001`), broken ICU plural branches (`ICU001`), and pronoun register drift (`PRO001`/`PRO002`) across 31 Vietnamese audience registers.
 
 **How does `vietnamese-education-copy` cover the 7-tier pedagogy continuum from Preschool to Doctoral studies?**
-It enforces statutory grading and terminology across all 7 tiers: Tier 1 Preschool (`Mầm non: Nhà trẻ 3–36 tháng & Mẫu giáo 3–6 tuổi` under `VBHN 01/VBHN-BGDĐT`, blocking numeric scores via `EDU011`), Tier 2 Primary (`TT 27/2020/TT-BGDĐT`, `EDU002`), Tier 3 Secondary/High School (`TT 22/2021/TT-BGDĐT`, `EDU001`), Tier 4 TVET (`TT 04/2022/TT-BLĐTBXH`), Tier 5 Undergraduate VQF Level 6 (`TT 08/2021/TT-BGDĐT`), Tier 6 Master's VQF Level 7 (`TT 23/2021/TT-BGDĐT`), and Tier 7 Doctoral VQF Level 8 + `GS./PGS.` Academic Ranks (`TT 18/2021/TT-BGDĐT` & `QĐ 37/2018/QĐ-TTg`, `EDU004`, `EDU008`, `EDU012`).
+It enforces statutory grading and terminology across all 7 tiers: Tier 1 Preschool (`Mầm non: Nhà trẻ 3-36 tháng & Mẫu giáo 3-6 tuổi` under `VBHN 01/VBHN-BGDĐT`, blocking numeric scores via `EDU011`), Tier 2 Primary (`TT 27/2020/TT-BGDĐT`, `EDU002`), Tier 3 Secondary/High School (`TT 22/2021/TT-BGDĐT`, `EDU001`), Tier 4 TVET (`TT 04/2022/TT-BLĐTBXH`), Tier 5 Undergraduate VQF Level 6 (`TT 08/2021/TT-BGDĐT`), Tier 6 Master's VQF Level 7 (`TT 23/2021/TT-BGDĐT`), and Tier 7 Doctoral VQF Level 8 + `GS./PGS.` Academic Ranks (`TT 18/2021/TT-BGDĐT` & `QĐ 37/2018/QĐ-TTg`, `EDU004`, `EDU008`, `EDU012`).
 
 **Does DESIGN:OS Vietnamese require external dependencies or cloud APIs?**
 No. All scripts run 100% offline using the Python 3.9+ standard library with zero external packages and zero telemetry ([`PRIVACY.md`](PRIVACY.md)).
@@ -359,7 +375,7 @@ No. All scripts run 100% offline using the Python 3.9+ standard library with zer
 
 ## DESIGN:OS Ecosystem
 
-`design-os-vietnamese` is part of the **`DESIGN:OS`** source-available engineering ecosystem:
+`design-os-vietnamese` is part of the **`DESIGN:OS`** engineering ecosystem:
 
 | Engine | Live Docs | Repository | Layer |
 | :--- | :--- | :--- | :--- |
@@ -384,13 +400,13 @@ No. All scripts run 100% offline using the Python 3.9+ standard library with zer
 
 Built by [Jang Trịnh](https://www.jang.work/?utm_source=github&utm_medium=readme&utm_campaign=design-os-vietnamese). More projects, case studies and writing at [jang.work](https://www.jang.work/?utm_source=github&utm_medium=readme&utm_campaign=design-os-vietnamese).
 
-## Contributing, Governance & License
+## Contributing & Governance
 
 - **Contributing**: See [`CONTRIBUTING.md`](CONTRIBUTING.md) for pull request guidelines and verification gates (`python3 scripts/self_check.py`).
 - **Code of Conduct**: Governed by [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
-- **Security & Privacy**: Zero telemetry — see [`SECURITY.md`](SECURITY.md) and [`PRIVACY.md`](PRIVACY.md).
+- **Security & Privacy**: Zero telemetry: see [`SECURITY.md`](SECURITY.md) and [`PRIVACY.md`](PRIVACY.md).
 - **Changelog & LLM Index**: Track releases in [`CHANGELOG.md`](CHANGELOG.md) and machine-readable index in [`llms.txt`](llms.txt).
-- **License**: [PolyForm Shield License 1.0.0](LICENSE) © [Jang Trinh](https://github.com/jangtrinh).
+- **Price**: FREE.
 
 <p align="left">
   <a href="https://buymeacoffee.com/jangtrinh">

@@ -4,6 +4,13 @@ All notable changes to `design-os-vietnamese` are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- README and site: new design-standard cover and flow images, social preview, FREE-only wording, corrected counts (228 tests, 126 anchors, 139 rules).
+- CI runs on `ubuntu-24.04` so Python 3.9 still installs. `ubuntu-latest` (26.04) has no 3.9 build.
+- Vietnamese page: 139 rules (30 core, 109 domain) and the same social preview as the English page.
+- Public counts: 139 rules, 126 anchors, 16 skills, 228 tests. Removed the unused Vietnamese social image.
+- Test wording says 228 tests plus 489 domain pairs and 86 context pairs.
+
 ### Fixed
 - **`NUM001` false positive on `0,xxx` decimals**: `NUM_COMMA_GROUP_RE` now requires a non-leading-zero first digit (`[1-9]\d{0,2}`), so Vietnamese 3-decimal values like `0,005` or `0,336` are no longer flagged as English thousands separators while `1,250` and `1,250,000` still fail.
 - **`PLAIN007` and `PLAIN001` on Markdown link URLs**: `plain_tone.py` now strips Markdown link targets (`](url)`) of equal length before counting prose parentheses and words, preserving exact error columns.
