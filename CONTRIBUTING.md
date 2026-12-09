@@ -11,7 +11,7 @@ Before opening a pull request, run the full deterministic verification suite loc
 python3 tools/sync_shared.py
 python3 tools/build_examples.py
 
-# 2. Run the 228 tests, including 489 domain pairs and 86 context pairs, plus QA regression and UKMC.v1 checks
+# 2. Run the 228 tests, plus 489 domain pairs and 86 context pairs, plus QA regression and UKMC.v1 checks
 python3 -m unittest discover -s tests -v
 
 # 3. Run the repository delivery and self-check gates

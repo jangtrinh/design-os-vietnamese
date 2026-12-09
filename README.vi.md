@@ -57,7 +57,7 @@ python3 shared/scripts/check_i18n_parity.py android/values/strings.xml android/v
 # Kiểm định tính toàn vẹn tri thức UKMC.v1 (18 module, 126 neo bằng chứng SHA-256)
 python3 tools/verify_ukmc.py
 
-# Chạy toàn bộ kiểm thử tự động (228 kiểm thử, gồm 489 cặp miền và 86 cặp ngữ cảnh, Skill Spec và UKMC Gate)
+# Chạy toàn bộ kiểm thử tự động (228 kiểm thử, cùng 489 cặp miền và 86 cặp ngữ cảnh, Skill Spec và UKMC Gate)
 python3 -m unittest discover -s tests -v
 ```
 

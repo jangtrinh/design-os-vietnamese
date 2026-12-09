@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regression tests for GitHub Issue #2 (https://github.com/jangtrinh/design-os-vietnamese/issues/2)
-and comprehensive self-QA across all 10 skills and repository documentation."""
+and comprehensive self-QA across all 16 skills and repository documentation."""
 from __future__ import annotations
 
 import json
