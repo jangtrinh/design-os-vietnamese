@@ -1,6 +1,6 @@
 # Contributing to DESIGN:OS Vietnamese (`CONTRIBUTING.md`)
 
-Contributions to rules, domain glossaries, evaluation pairs (`evals/*/pairs.jsonl`), and `UKMC.v1` knowledge modules are welcome under the terms of the [PolyForm Shield License 1.0.0](LICENSE).
+Contributions to rules, domain glossaries, evaluation pairs (`evals/*/pairs.jsonl`), and `UKMC.v1` knowledge modules are welcome.
 
 ## Mandatory Pre-PR Verification Gates
 

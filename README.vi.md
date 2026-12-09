@@ -5,7 +5,13 @@
 
 [English Documentation (`README.md`)](README.md) · [Trang chủ GitHub Pages](https://jangtrinh.github.io/design-os-vietnamese/) · [Cookbook (`docs/cookbook.md`)](docs/cookbook.md) · [`llms.txt`](llms.txt)
 
-![DESIGN:OS Vietnamese v5.2 Multi-Industry Architecture](assets/design-os-vietnamese-architecture.svg)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/cover-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/cover-light.png">
+    <img src="docs/images/cover-light.png" alt="design:os by Jang" width="840">
+  </picture>
+</p>
 
 ---
 
@@ -170,6 +176,6 @@ Kết hợp: `--context` dùng chung với `--register`, `--domain`, `--doctype`
 
 Tác giả: [Jang Trịnh](https://www.jang.work/?utm_source=github&utm_medium=readme&utm_campaign=design-os-vietnamese). Dự án, case study và bài viết khác tại [jang.work](https://www.jang.work/?utm_source=github&utm_medium=readme&utm_campaign=design-os-vietnamese).
 
-## Giấy phép (License)
+## Giá
 
-Phát hành theo giấy phép [PolyForm Shield License 1.0.0](LICENSE). Bản quyền © 2026 DESIGN:OS (Jang Trinh).
+Miễn phí (FREE).

@@ -4,7 +4,7 @@
 # jekyll-seo-tag emits <title>, <meta name="description">, Open Graph and JSON-LD;
 # jekyll-sitemap emits sitemap.xml for Google Search Console.
 title: design-os-vietnamese
-description: 16 production skills, 31 audience registers, 131 deterministic AST/regex rules, and 18 UKMC.v1 verified modules for Vietnamese software and regulated copy.
+description: 16 production skills, 31 audience registers, 139 deterministic regex rules, and 18 UKMC.v1 verified modules for Vietnamese software and regulated copy.
 url: https://jangtrinh.github.io
 baseurl: /design-os-vietnamese
 lang: en
@@ -14,11 +14,12 @@ wordmark: DESIGN:OS
 wordmark_url: https://jangtrinh.github.io/design-os/
 eyebrow: DESIGN:OS Toolchain          # short product family label, e.g. design:os
 logo: /images/cover.png          # a real capture under docs/images/
+image: /images/social-preview.png   # 1280x640 social image, used by jekyll-seo-tag for og and twitter on Markdown pages
 nav:                        # one entry per Markdown page under docs/, in reading order
   - { title: Deep dive, url: /deep-dive.html }
 footer:
   - { title: GitHub, url: https://github.com/jangtrinh/design-os-vietnamese }
-  - { title: PolyForm Shield 1.0.0, url: https://github.com/jangtrinh/design-os-vietnamese/blob/main/LICENSE }
+  - { title: FREE, url: https://github.com/jangtrinh/design-os-vietnamese/blob/main/LICENSE }
   - { title: jang.work, url: "https://www.jang.work/?utm_source=github&utm_medium=pages&utm_campaign=design-os-vietnamese" }
 plugins:
   - jekyll-seo-tag

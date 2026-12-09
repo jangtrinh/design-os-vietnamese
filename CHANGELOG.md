@@ -4,6 +4,9 @@ All notable changes to `design-os-vietnamese` are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- README and site: new design-standard cover and flow images, social preview, FREE-only wording, corrected counts (228 tests, 126 anchors, 139 rules).
+
 ### Fixed
 - **`NUM001` false positive on `0,xxx` decimals**: `NUM_COMMA_GROUP_RE` now requires a non-leading-zero first digit (`[1-9]\d{0,2}`), so Vietnamese 3-decimal values like `0,005` or `0,336` are no longer flagged as English thousands separators while `1,250` and `1,250,000` still fail.
 - **`PLAIN007` and `PLAIN001` on Markdown link URLs**: `plain_tone.py` now strips Markdown link targets (`](url)`) of equal length before counting prose parentheses and words, preserving exact error columns.

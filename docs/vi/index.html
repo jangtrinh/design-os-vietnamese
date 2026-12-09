@@ -34,8 +34,7 @@
     {"@type":"Question","name":"Validator có bắt được mọi lỗi dịch máy không?","acceptedAnswer":{"@type":"Answer","text":"Không. Validator so khớp theo mẫu nên chỉ bắt được các lỗi đã mô tả. Skill giúp agent tránh lỗi ngay lúc viết, còn người đọc lại vẫn là bước cuối."}},
     {"@type":"Question","name":"Dùng trong CI được không?","acceptedAnswer":{"@type":"Answer","text":"Được. Thêm --strict để lệnh trả mã khác 0 khi còn cảnh báo, và --json để đưa kết quả vào báo cáo của pipeline. Repo cũng có sẵn hook pre-commit cho validate-copy, check-i18n-parity và check-font-coverage."}},
     {"@type":"Question","name":"Nội dung pháp lý có cập nhật không?","acceptedAnswer":{"@type":"Answer","text":"Có. 18 học phần tri thức ghim từng trích dẫn bằng SHA-256, và lệnh python3 tools/verify_ukmc.py kiểm lại chúng với hồ sơ nguồn. Bộ tri thức gồm Luật 75/2025/QH15, Luật 91/2025/QH15 và Thông tư 99/2025/TT-BTC. Đây là công cụ hỗ trợ viết, không phải tư vấn pháp lý."}},
-    {"@type":"Question","name":"Vì sao chỗ xưng “bạn”, chỗ xưng “Quý khách”?","acceptedAnswer":{"@type":"Answer","text":"Tiếng Việt không có một chữ “you” trung tính. Skill dùng ma trận 31 ngữ vực: SaaS gọi “bạn”, bất động sản cao cấp gọi “Quý khách”, B2B gọi “anh/chị”. Trộn hai ngữ vực trong một trang sẽ bị PRO001 bắt."}},
-    {"@type":"Question","name":"Giấy phép là gì?","acceptedAnswer":{"@type":"Answer","text":"PolyForm Shield 1.0.0. Mã nguồn công khai: bạn đọc, chạy và sửa được, kể cả đưa vào sản phẩm thương mại của mình, nhưng không được dùng nó để làm sản phẩm cạnh tranh với chính dự án. Điều khoản đầy đủ nằm trong file LICENSE."}}
+    {"@type":"Question","name":"Vì sao chỗ xưng “bạn”, chỗ xưng “Quý khách”?","acceptedAnswer":{"@type":"Answer","text":"Tiếng Việt không có một chữ “you” trung tính. Skill dùng ma trận 31 ngữ vực: SaaS gọi “bạn”, bất động sản cao cấp gọi “Quý khách”, B2B gọi “anh/chị”. Trộn hai ngữ vực trong một trang sẽ bị PRO001 bắt."}}
   ]}
   </script>
 </head>
@@ -74,7 +73,7 @@
         <p class="lede">16 skill và một trình kiểm tra giúp agent viết đúng từ bản nháp đầu.</p>
         <a class="btn btn-primary" href="#cai-dat">Cài 16 skill miễn phí<span class="ph ph-arrow-right" aria-hidden="true"></span></a>
         <p class="proof-line">
-          <span><span class="ph ph-check-circle" aria-hidden="true"></span>Giấy phép PolyForm Shield</span>
+          <span><span class="ph ph-check-circle" aria-hidden="true"></span>Miễn phí</span>
           <span><span class="ph ph-check-circle" aria-hidden="true"></span>489 cặp viết sai và viết đúng để đánh giá</span>
           <span><span class="ph ph-check-circle" aria-hidden="true"></span>Không cần cài gói pip</span>
         </p>
@@ -205,7 +204,7 @@
           <h2 class="h2" id="bang-chung-h">Mọi con số ở đây đều kiểm chứng lại được</h2>
           <p class="lede">Không có logo khách hàng hay lời khen dựng sẵn. Chỉ có lệnh và kết quả, chạy trên bản v5.2.0 ngày 29/10/2026.</p>
         </div>
-        <div class="ledger-row"><code>python3 -m unittest discover -s tests</code><span class="res">148 test · OK, 8 bỏ qua</span></div>
+        <div class="ledger-row"><code>python3 -m unittest discover -s tests</code><span class="res">228 test · OK, 8 bỏ qua</span></div>
         <div class="ledger-row"><code>cat evals/v*/pairs.jsonl | wc -l</code><span class="res">489 cặp sai và đúng</span></div>
         <div class="ledger-row"><code>validate_copy.py --domain all --list-rules | wc -l</code><span class="res">131 quy tắc</span><p class="note">22 quy tắc lõi dùng cho mọi skill, cộng 109 quy tắc riêng của 16 lĩnh vực.</p></div>
         <div class="ledger-row"><code>python3 tools/verify_ukmc.py</code><span class="res">18 học phần, 126 neo SHA-256</span><p class="note">Mỗi trích dẫn ghim nguồn bằng SHA-256 và được đối chiếu nguyên văn với hồ sơ nguồn trong knowledge/_evidence. Kết luận của công cụ: STOP_SUFFICIENT.</p></div>
@@ -225,7 +224,6 @@
           <details><summary>Dùng trong CI được không?<span class="ph ph-plus" aria-hidden="true"></span></summary><p>Được. Thêm --strict để lệnh trả mã khác 0 khi còn cảnh báo, và --json để đưa kết quả vào báo cáo của pipeline. Repo cũng có sẵn hook pre-commit cho validate-copy, check-i18n-parity và check-font-coverage.</p></details>
           <details><summary>Nội dung pháp lý có cập nhật không?<span class="ph ph-plus" aria-hidden="true"></span></summary><p>Có. 18 học phần tri thức ghim từng trích dẫn bằng SHA-256, và lệnh python3 tools/verify_ukmc.py kiểm lại chúng với hồ sơ nguồn. Bộ tri thức gồm Luật 75/2025/QH15, Luật 91/2025/QH15 và Thông tư 99/2025/TT-BTC. Đây là công cụ hỗ trợ viết, không phải tư vấn pháp lý.</p></details>
           <details><summary>Vì sao chỗ xưng “bạn”, chỗ xưng “Quý khách”?<span class="ph ph-plus" aria-hidden="true"></span></summary><p>Tiếng Việt không có một chữ “you” trung tính. Skill dùng ma trận 31 ngữ vực: SaaS gọi “bạn”, bất động sản cao cấp gọi “Quý khách”, B2B gọi “anh/chị”. Trộn hai ngữ vực trong một trang sẽ bị PRO001 bắt.</p></details>
-          <details><summary>Giấy phép là gì?<span class="ph ph-plus" aria-hidden="true"></span></summary><p>PolyForm Shield 1.0.0. Mã nguồn công khai: bạn đọc, chạy và sửa được, kể cả đưa vào sản phẩm thương mại của mình, nhưng không được dùng nó để làm sản phẩm cạnh tranh với chính dự án. Điều khoản đầy đủ nằm trong file LICENSE.</p></details>
         </div>
       </div>
     </section>
@@ -259,7 +257,7 @@ rm -rf /tmp/design-os-vietnamese</code></pre>
       <p>© 2026 Jang Trinh / DESIGN:OS. Trang này không dùng cookie hay công cụ theo dõi.</p>
       <ul>
         <li><a href="privacy.html">Quyền riêng tư</a></li>
-        <li><a href="https://github.com/jangtrinh/design-os-vietnamese/blob/main/LICENSE">Giấy phép PolyForm Shield</a></li>
+        <li><a href="https://github.com/jangtrinh/design-os-vietnamese/blob/main/LICENSE">Miễn phí</a></li>
         <li><a href="https://github.com/jangtrinh/design-os-vietnamese">GitHub</a></li>
         <li><a href="https://www.jang.work/?utm_source=github&utm_medium=pages&utm_campaign=design-os-vietnamese">jang.work</a></li>
         <li><a href="https://github.com/jangtrinh/design-os-vietnamese/issues">Báo lỗi</a></li>
