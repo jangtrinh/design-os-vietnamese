@@ -9,7 +9,7 @@ on:
 jobs:
   verify:
     name: Self-Check, UKMC.v1 Audit & Regression Suite (Python ${{ matrix.python-version }})
-    # ubuntu-latest is 26.04, and actions/setup-python publishes no 3.9 build for it.
+    # Pinned because setup-python has no 3.9 build for ubuntu 26.04; revisit when it does.
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -39,7 +39,7 @@ jobs:
 
   packaging:
     name: pip install & pre-commit hooks (Python ${{ matrix.python-version }})
-    # ubuntu-latest is 26.04, and actions/setup-python publishes no 3.9 build for it.
+    # Pinned because setup-python has no 3.9 build for ubuntu 26.04; revisit when it does.
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
