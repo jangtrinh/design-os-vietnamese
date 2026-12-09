@@ -14,7 +14,7 @@
   <rect x="36" y="24" width="1128" height="4" rx="2" fill="url(#accent)"/>
 
   <text x="36" y="62" fill="#F9FAFB" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="23" font-weight="700">DESIGN:OS Vietnamese (vi-VN) — v5.2 Sovereign 16-Domain Suite</text>
-  <text x="36" y="86" fill="#9CA3AF" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5">16 Production Skills · 31 Audience Registers · 131 Deterministic AST/Regex Rules · 18 UKMC.v1 Modules · 489 Golden Evals</text>
+  <text x="36" y="86" fill="#9CA3AF" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5">16 Production Skills · 31 Audience Registers · 139 Deterministic Regex Rules · 18 UKMC.v1 Modules · 489 Golden Evals</text>
 
   <!-- Row 1: Skills 01 to 04 -->
   <g transform="translate(36, 108)" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">

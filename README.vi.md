@@ -1,7 +1,7 @@
 # DESIGN:OS Vietnamese (`vi-VN`) — Phiên bản v5.2 Đa Ngành Nghề (16 Kỹ Năng)
 
 > **Hệ sinh thái 16 Kỹ năng Ngôn ngữ, Hệ thống Thiết kế Giao diện (Design System), Copywriting Đa Ngành, Sư phạm 7 Bậc học (Mầm non → Tiến sĩ) & Kiểm định Pháp lý Tự động cho AI Agent**
-> Xây dựng độc lập trên nền tảng **DESIGN:OS** và chuẩn tri thức **Universal Knowledge Master Contract (`UKMC.v1`)** với 16 kỹ năng chuyên sâu, 31 thanh điệu đối tượng (`registers`), 131 quy tắc kiểm định tĩnh, 489 cặp kiểm thử chuẩn (`golden pairs`) và 18 mô-đun tri thức xác thực mã hóa SHA-256.
+> Xây dựng độc lập trên nền tảng **DESIGN:OS** và chuẩn tri thức **Universal Knowledge Master Contract (`UKMC.v1`)** với 16 kỹ năng chuyên sâu, 31 giọng điệu theo đối tượng (`registers`), 139 quy tắc kiểm định tĩnh, 489 cặp kiểm thử chuẩn (`golden pairs`) và 18 mô-đun tri thức xác thực mã hóa SHA-256.
 
 [English Documentation (`README.md`)](README.md) · [Trang chủ GitHub Pages](https://jangtrinh.github.io/design-os-vietnamese/) · [Cookbook (`docs/cookbook.md`)](docs/cookbook.md) · [`llms.txt`](llms.txt)
 
@@ -54,10 +54,10 @@ python3 shared/scripts/validate_copy.py contract.md --domain finance,insurance,l
 python3 shared/scripts/check_i18n_parity.py ios/Localizable.xcstrings --json
 python3 shared/scripts/check_i18n_parity.py android/values/strings.xml android/values-vi/strings.xml --json
 
-# Kiểm định tính toàn vẹn tri thức UKMC.v1 (18 module, 65+ neo bằng chứng SHA-256)
+# Kiểm định tính toàn vẹn tri thức UKMC.v1 (18 module, 126 neo bằng chứng SHA-256)
 python3 tools/verify_ukmc.py
 
-# Chạy toàn bộ kiểm thử tự động (Unit Tests + 489 cặp Golden Evals + Skill Spec + UKMC Gate)
+# Chạy toàn bộ kiểm thử tự động (228 kiểm thử, gồm 489 cặp miền và 86 cặp ngữ cảnh, Skill Spec và UKMC Gate)
 python3 -m unittest discover -s tests -v
 ```
 
