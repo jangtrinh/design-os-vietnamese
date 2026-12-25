@@ -349,7 +349,7 @@ design-os-vietnamese/
 ### It's working if...
 
 - `python3 scripts/self_check.py` prints `ok: design-os-vietnamese self-check passed (16 skills, 18 UKMC.v1 modules)` and exits `0`.
-- `python3 -m unittest discover -s tests -v` runs all **263 tests**, plus 489 domain pairs and 86 context pairs, and prints `OK`.
+- `python3 -m unittest discover -s tests -v` runs all **269 tests**, plus 489 domain pairs and 86 context pairs, and prints `OK`.
 - `python3 tools/verify_ukmc.py` prints `files: 18 · anchors: 126 · failures: 0 · Decision: STOP_SUFFICIENT`.
 - Network traffic during execution remains zero (guaranteed by [`PRIVACY.md`](PRIVACY.md)).
 
