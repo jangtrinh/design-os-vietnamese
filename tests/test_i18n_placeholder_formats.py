@@ -60,6 +60,7 @@ class PlaceholderFormatTests(unittest.TestCase):
         self.assertEqual(self.rules("Save 50% today", "Giảm 50% hôm nay"), [])
         self.assertEqual(self.rules("50% discount, 100% fresh", "Giảm 50%, tươi 100%"), [])
         self.assertEqual(self.rules("100%% done", "Xong 100%%"), [])
+        self.assertEqual(self.rules("50%%discount for %d days", "Giảm 50%% trong %d ngày"), [])
 
 
 if __name__ == "__main__":
