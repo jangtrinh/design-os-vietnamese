@@ -1,4 +1,4 @@
-# DESIGN:OS Vietnamese (`vi-VN`) — Phiên bản v5.2 Đa Ngành Nghề (16 Kỹ Năng)
+# DESIGN:OS Vietnamese (`vi-VN`) — Phiên bản v5.3 Đa Ngành Nghề (16 Kỹ Năng)
 
 > **Hệ sinh thái 16 Kỹ năng Ngôn ngữ, Hệ thống Thiết kế Giao diện (Design System), Copywriting Đa Ngành, Sư phạm 7 Bậc học (Mầm non → Tiến sĩ) & Kiểm định Pháp lý Tự động cho AI Agent**
 > Xây dựng độc lập trên nền tảng **DESIGN:OS** và chuẩn tri thức **Universal Knowledge Master Contract (`UKMC.v1`)** với 16 kỹ năng chuyên sâu, 31 giọng điệu theo đối tượng (`registers`), 139 quy tắc kiểm định tĩnh, 489 cặp kiểm thử chuẩn (`golden pairs`) và 18 mô-đun tri thức xác thực mã hóa SHA-256.
@@ -84,7 +84,7 @@ Dùng cùng bộ kiểm định dưới dạng hook [pre-commit](https://pre-com
 ```yaml
 repos:
   - repo: https://github.com/jangtrinh/design-os-vietnamese
-    rev: v5.2.0
+    rev: v5.3.0
     hooks:
       - id: validate-copy
         args: [--domain, ux, --register, ux-microcopy]
