@@ -437,7 +437,7 @@ QUOTED_TAG_RE = re.compile(
 )
 HTML_ATTRIBUTE_RE = re.compile(r"([\w:@.-]+)\s*=\s*(\"[^\"]*\"|'[^']*')")
 VISIBLE_ATTRIBUTES = ("alt", "title", "placeholder", "label", "content", "summary", "aria-label")
-VIETNAMESE_COPY_RE = re.compile("[₫" + VIETNAMESE_LETTERS + "]|\\b(?:VND|vnd)\\b")
+VIETNAMESE_COPY_RE = re.compile("[₫" + VIETNAMESE_LETTERS + "]|(?<![A-Za-z])(?:VND|vnd)\\b")
 
 
 def _keep_only(regex: "re.Pattern[str]", text: str, is_copy) -> str:

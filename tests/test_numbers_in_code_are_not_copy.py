@@ -53,6 +53,7 @@ class NumbersInCodeTests(unittest.TestCase):
             "src.vue": ('<script src="./a.js" />\n<template><p>Giá 1,250,000 đồng</p></template>\n',
                         ("NUM001", 2, 18, "1,250,000")),
             "fee.html": ("<script>\nfee = '1250000 vnd'\n</script>\n", ("NUM002", 2, 8, "1250000 vnd")),
+            "joined.html": ("<script>\nfee = '1250000vnd'\n</script>\n", ("NUM002", 2, 8, "1250000vnd")),
             "price.vue": ("<script>\nconst fee = '1,250,000 ₫'\n</script>\n", ("NUM001", 2, 14, "1,250,000")),
             "value.html": ('<input value="1,250,000 VND">\n', ("NUM001", 1, 15, "1,250,000")),
             "a.css": ("/* Giá 1,250,000 đồng */ .a{width:1.5%}\n", ("NUM001", 1, 8, "1,250,000")),

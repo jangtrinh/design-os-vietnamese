@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# synced from shared/scripts/validate_copy.py (b890292812275496) — edit shared/ source, not this copy
+# synced from shared/scripts/validate_copy.py (a006a91dacb9bfe6) — edit shared/ source, not this copy
 """DESIGN:OS Vietnamese Copy, Typography, & Compliance Validator (vi-VN).
 
 Pure Python 3.9+ standard library. Zero external pip dependencies.
@@ -438,7 +438,7 @@ QUOTED_TAG_RE = re.compile(
 )
 HTML_ATTRIBUTE_RE = re.compile(r"([\w:@.-]+)\s*=\s*(\"[^\"]*\"|'[^']*')")
 VISIBLE_ATTRIBUTES = ("alt", "title", "placeholder", "label", "content", "summary", "aria-label")
-VIETNAMESE_COPY_RE = re.compile("[₫" + VIETNAMESE_LETTERS + "]|\\b(?:VND|vnd)\\b")
+VIETNAMESE_COPY_RE = re.compile("[₫" + VIETNAMESE_LETTERS + "]|(?<![A-Za-z])(?:VND|vnd)\\b")
 
 
 def _keep_only(regex: "re.Pattern[str]", text: str, is_copy) -> str:
