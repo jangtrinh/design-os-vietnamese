@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# synced from shared/scripts/validate_copy.py (9d8edddb997dce32) — edit shared/ source, not this copy
+# synced from shared/scripts/validate_copy.py (33b41ea229a33637) — edit shared/ source, not this copy
 """DESIGN:OS Vietnamese Copy, Typography, & Compliance Validator (vi-VN).
 
 Pure Python 3.9+ standard library. Zero external pip dependencies.
@@ -533,11 +533,33 @@ DIACRITIC_RE = re.compile(
 )
 
 # Mojibake (UTF-8 bytes decoded as Latin-1 / Windows-1252)
-MOJIBAKE_RE = re.compile(
-    r"(?:Ã¡|Ã |áº¡|áº£|Ã£|Ã¢|áº¥|áº§|áº©|áº«|áº­|Äƒ|áº¯|áº±|áº³|áºµ|áº·|"
-    r"Ã©|Ã¨|áº¹|áº»|áº½|Ãª|áº¿|á» |á»ƒ|á»…|á»‡|Ä‘|Ä |Æ°|á»©|á»«|á»­|á»¯|á»±|"
-    r"Æ¡|á»›|á» |á»Ÿ|á»¡|á»£|Ã´|á»‘|á»“|á»•|á»—|á»™)"
+VIETNAMESE_LETTERS = (
+    "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ"
+    "ÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ"
 )
+
+
+def _build_mojibake_re() -> "re.Pattern[str]":
+    """Match every Vietnamese letter as it looks after its UTF-8 bytes were read as CP1252 or Latin-1.
+
+    Correct uppercase text can hold “Ã” before a quote, a no-break space or a bullet (“MÃ”, ĐÃ LÊN),
+    so those pairs need more evidence: a lowercase letter before, or a letter right after.
+    """
+    garbled = set()
+    for raw in (letter.encode("utf-8") for letter in VIETNAMESE_LETTERS):
+        garbled.add(raw.decode("latin-1"))
+        garbled.add("".join(bytes([b]).decode("cp1252", errors="ignore") or chr(b) for b in raw))
+    ambiguous = {"Ã" + ch for ch in "\u00a0\u00ad‚’“”•"}
+    letter = r"[^\W\d_]"
+    upper = "[A-Z" + VIETNAMESE_LETTERS[len(VIETNAMESE_LETTERS) // 2:] + "]"
+    after_lowercase = f"(?<={letter})(?<!{upper})Ã[ \u00a0\u00ad‚’“”•]"
+    starts_a_word = f"(?<!{letter})Ã[‚’“”](?={letter})"
+    inside_uppercase = f"Ã[’”](?={letter})"
+    plain = "|".join(re.escape(g) for g in sorted(garbled - ambiguous, key=len, reverse=True))
+    return re.compile(f"{plain}|{after_lowercase}|{starts_a_word}|{inside_uppercase}")
+
+
+MOJIBAKE_RE = _build_mojibake_re()
 
 # Syntactic translationese patterns (structural English word-order calques)
 SYNTACTIC_CALQUES: Tuple[Tuple[re.Pattern, str, str], ...] = (
