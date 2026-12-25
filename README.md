@@ -1,4 +1,4 @@
-# DESIGN:OS Vietnamese (`design-os-vietnamese`): v5.2 Multi-Industry Suite
+# DESIGN:OS Vietnamese (`design-os-vietnamese`): v5.3 Multi-Industry Suite
 
 **Vietnamese (`vi-VN`) language, typography, UX design system, 7-tier pedagogy (Mầm non -> Tiến sĩ & GS/PGS), and 16-domain statutory compliance suite for AI coding agents.**
 
@@ -96,7 +96,7 @@ Use the same checks as [pre-commit](https://pre-commit.com) hooks in your own re
 ```yaml
 repos:
   - repo: https://github.com/jangtrinh/design-os-vietnamese
-    rev: v5.2.0
+    rev: v5.3.0
     hooks:
       - id: validate-copy
         args: [--domain, ux, --register, ux-microcopy]

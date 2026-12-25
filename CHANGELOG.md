@@ -4,6 +4,8 @@ All notable changes to `design-os-vietnamese` are documented in this file.
 
 ## [Unreleased]
 
+## [5.3.0] — 2026-12-25
+
 ### Changed
 - README and site: new design-standard cover and flow images, social preview, FREE-only wording, corrected counts (270 tests, 126 anchors, 139 rules).
 - CI runs on `ubuntu-24.04` so Python 3.9 still installs. `ubuntu-latest` (26.04) has no 3.9 build.
