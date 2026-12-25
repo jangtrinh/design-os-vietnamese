@@ -5,13 +5,20 @@ All notable changes to `design-os-vietnamese` are documented in this file.
 ## [Unreleased]
 
 ### Changed
-- README and site: new design-standard cover and flow images, social preview, FREE-only wording, corrected counts (228 tests, 126 anchors, 139 rules).
+- README and site: new design-standard cover and flow images, social preview, FREE-only wording, corrected counts (270 tests, 126 anchors, 139 rules).
 - CI runs on `ubuntu-24.04` so Python 3.9 still installs. `ubuntu-latest` (26.04) has no 3.9 build.
 - Vietnamese page: 139 rules (30 core, 109 domain) and the same social preview as the English page.
-- Public counts: 139 rules, 126 anchors, 16 skills, 228 tests. Removed the unused Vietnamese social image.
-- Test wording says 228 tests plus 489 domain pairs and 86 context pairs.
+- Public counts: 139 rules, 126 anchors, 16 skills, 270 tests. Removed the unused Vietnamese social image.
+- Test wording says 270 tests plus 489 domain pairs and 86 context pairs.
 
 ### Fixed
+- **Input that was never read is no longer "clean"**: `vi-validate-copy` and `vi-font-coverage` exit 2 when a path does not exist, even next to good files. A file, stdin or `--output` source that is not UTF-8 is reported (`IO001`, or exit 2 in the font checker) instead of being skipped or crashing. `vi-i18n-parity` refuses to pair an `.xcstrings` catalog with another format, and reads the second of two `.xcstrings` files instead of ignoring it.
+- **`vi-font-coverage Font.ttf` checks the font**: the documented command read the font file as text and answered "clean" for fonts with no Vietnamese glyph. Fonts, and `--from-css` or `--font-file` without copy, are now checked against all 135 required characters. `.woff`, `.woff2`, `.eot`, `.ttc` and `.otc` are refused with the next step, and a damaged font is an error.
+- **`ENC001` on correct uppercase text**: “CỘNG HOÀ XÃ HỘI”, “ĐÃ LÊN” and “NHẬP MÃ” were reported as mojibake, while garbled “nhà”, “về” and “giờ” passed. The pattern is now built from the 134 Vietnamese letters.
+- **`NUM001`–`NUM004` on code**: in `.css`, `.html`, `.vue`, `.svelte`, `.json` and `.xcstrings` files, style sheets, scripts, SVG paths, attributes and JSON arrays are no longer read as copy. Visible text, readable attributes, JSON strings and Vietnamese strings in scripts still are.
+- **Pre-commit hooks**: `validate-copy` and `check-font-coverage` run on the file types a directory scan covers, plus `.xcstrings` for `validate-copy`, not on every text file (`.py` and `.csv` are left alone).
+- **Slow domain rules on large files**: five engines searched the whole document once per line. With `--domain all`, a 4,000-line HTML page took over 50 seconds and now takes about 8.
+- **`I18N003` misses**: `%lld`, `%02d`, `%5.2f`, `%,d`, `%-10s` and similar formats were not compared. “%@” now equals “%1$@”, and a changed count or order of arguments is reported.
 - **`NUM001` false positive on `0,xxx` decimals**: `NUM_COMMA_GROUP_RE` now requires a non-leading-zero first digit (`[1-9]\d{0,2}`), so Vietnamese 3-decimal values like `0,005` or `0,336` are no longer flagged as English thousands separators while `1,250` and `1,250,000` still fail.
 - **`PLAIN007` and `PLAIN001` on Markdown link URLs**: `plain_tone.py` now strips Markdown link targets (`](url)`) of equal length before counting prose parentheses and words, preserving exact error columns.
 - **`PLAIN004` literal-grammar guard**: added narrow follower guards for `nhìn chung một/về/hướng` and `một cách để/làm/khác/...` so idiomatic Vietnamese prose stays clean while genuine fillers still warn.

@@ -107,6 +107,7 @@ AREA_AMBIGUOUS_RE = re.compile(
     r"(?<!\w)(?:diện\s+tích\s+căn\s+hộ|diện\s+tích\s+phủ\s+bì)(?!\w)",
     re.IGNORECASE,
 )
+FOREIGN_INVESTED_RE = re.compile(r"vốn\s+đầu\s+tư\s+nước\s+ngoài|fdi", re.IGNORECASE)
 AREA_CARPET_RE = re.compile(r"(?<!\w)thông\s+thủy(?!\w)", re.IGNORECASE)
 AREA_WALL_CENTER_RE = re.compile(r"(?<!\w)tim\s+tường(?!\w)", re.IGNORECASE)
 
@@ -235,7 +236,7 @@ def check_line(ctx, lineno: int, raw: str, masked: str) -> Iterator[Tuple[str, s
                 rate_val = float(captured_rate.replace(",", "."))
             except ValueError:
                 continue
-            is_fdi = bool(re.search(r"vốn\s+đầu\s+tư\s+nước\s+ngoài|fdi", ctx.text, re.IGNORECASE))
+            is_fdi = ctx.mentions(FOREIGN_INVESTED_RE)
             cap = 50.0 if is_fdi else 70.0
             if rate_val > cap:
                 yield (
@@ -302,8 +303,8 @@ def check_line(ctx, lineno: int, raw: str, masked: str) -> Iterator[Tuple[str, s
                 "Article 141 Housing Law 2023 requires specifying usable carpet area ('diện tích thông thủy') and wall-center area ('diện tích tim tường'); avoid ambiguous 'diện tích phủ bì'",
             )
         elif "căn hộ" in term.lower():
-            has_carpet = bool(AREA_CARPET_RE.search(masked) or AREA_CARPET_RE.search(ctx.text))
-            has_wall_center = bool(AREA_WALL_CENTER_RE.search(masked) or AREA_WALL_CENTER_RE.search(ctx.text))
+            has_carpet = bool(AREA_CARPET_RE.search(masked)) or ctx.mentions(AREA_CARPET_RE)
+            has_wall_center = bool(AREA_WALL_CENTER_RE.search(masked)) or ctx.mentions(AREA_WALL_CENTER_RE)
             if not (has_carpet or has_wall_center):
                 yield (
                     "REA004",

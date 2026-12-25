@@ -5,7 +5,7 @@ domain: "vietnamese-typography-and-design-systems"
 description: "Verified specification for Vietnamese stacked diacritic vertical metrics, line-height floors, web font subsetting (134 precomposed glyphs + Đ/đ + ₫), and horizontal text expansion."
 when:
   - "Configuring CSS/Tailwind typography tokens, line-heights, and font stacks for Vietnamese UI"
-  - "Auditing .ttf/.otf/.woff2 fonts and @font-face unicode-range declarations with check_font_coverage.py"
+  - "Auditing .ttf/.otf fonts and @font-face unicode-range declarations with check_font_coverage.py"
   - "Preventing clipped diacritics (Ẫ, Ễ, Ộ, Ữ) and orphaned compound-word syllables"
 trust_tier: "verified"
 version: "3.0.0"

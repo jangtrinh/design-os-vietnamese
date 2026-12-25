@@ -109,6 +109,8 @@ repos:
 
 `check-i18n-parity` needs the source catalog first and the target second, but pre-commit passes only the staged files in path order, so `files:` is just the trigger and `args:` names the pair explicitly (source first, e.g. `values/strings.xml` before `values-vi/strings.xml` for Android). Hook ids are `validate-copy`, `check-i18n-parity` and `check-font-coverage`.
 
+`validate-copy` and `check-font-coverage` run on the copy formats a directory scan covers (Markdown, text, JSON, HTML, YAML, JS/TS, Vue, Svelte; `validate-copy` adds CSS and `.xcstrings`). To check another text format, such as Android `strings.xml` or iOS `.strings`, set `files:` on the hook.
+
 ---
 
 ## What it makes
@@ -347,7 +349,7 @@ design-os-vietnamese/
 ### It's working if...
 
 - `python3 scripts/self_check.py` prints `ok: design-os-vietnamese self-check passed (16 skills, 18 UKMC.v1 modules)` and exits `0`.
-- `python3 -m unittest discover -s tests -v` runs all **228 tests**, plus 489 domain pairs and 86 context pairs, and prints `OK`.
+- `python3 -m unittest discover -s tests -v` runs all **270 tests**, plus 489 domain pairs and 86 context pairs, and prints `OK`.
 - `python3 tools/verify_ukmc.py` prints `files: 18 · anchors: 126 · failures: 0 · Decision: STOP_SUFFICIENT`.
 - Network traffic during execution remains zero (guaranteed by [`PRIVACY.md`](PRIVACY.md)).
 

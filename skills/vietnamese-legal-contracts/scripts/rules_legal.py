@@ -52,6 +52,7 @@ PENALTY_RATE_RE = re.compile(
     re.IGNORECASE,
 )
 
+CIVIL_CONTRACT_RE = re.compile(r"hợp\s+đồng\s+dân\s+sự", re.IGNORECASE)
 CONTRACT_CONTEXT_RE = re.compile(
     r"(?<!\w)(?:hợp\s+đồng|bên\s+[ab]|bên\s+vi\s+phạm|bên\s+bán|bên\s+mua|bên\s+thuê|thỏa\s+thuận)(?!\w)",
     re.IGNORECASE,
@@ -153,10 +154,10 @@ def check_line(ctx, lineno: int, raw: str, masked: str) -> Iterator[Tuple[str, s
 
     # LEG001: Commercial contract breach penalty > 8%
     # Gated to commercial-contract or untyped contract context (sparing explicit civil contracts)
-    has_contract_context = bool(CONTRACT_CONTEXT_RE.search(raw) or (ctx.text and CONTRACT_CONTEXT_RE.search(ctx.text)))
+    has_contract_context = bool(CONTRACT_CONTEXT_RE.search(raw)) or ctx.mentions(CONTRACT_CONTEXT_RE)
     if ctx.doctype == "commercial-contract" or (
         ctx.doctype is None
-        and not (ctx.text and re.search(r"hợp\s+đồng\s+dân\s+sự", ctx.text, re.IGNORECASE))
+        and not ctx.mentions(CIVIL_CONTRACT_RE)
         and has_contract_context
     ):
         for match in PENALTY_RATE_RE.finditer(masked):

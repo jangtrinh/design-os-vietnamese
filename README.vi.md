@@ -57,7 +57,7 @@ python3 shared/scripts/check_i18n_parity.py android/values/strings.xml android/v
 # Kiểm định tính toàn vẹn tri thức UKMC.v1 (18 module, 126 neo bằng chứng SHA-256)
 python3 tools/verify_ukmc.py
 
-# Chạy toàn bộ kiểm thử tự động (228 kiểm thử, cùng 489 cặp miền và 86 cặp ngữ cảnh, Skill Spec và UKMC Gate)
+# Chạy toàn bộ kiểm thử tự động (270 kiểm thử, cùng 489 cặp miền và 86 cặp ngữ cảnh, Skill Spec và UKMC Gate)
 python3 -m unittest discover -s tests -v
 ```
 
@@ -96,6 +96,8 @@ repos:
 ```
 
 `check-i18n-parity` cần danh mục nguồn đứng trước, đích đứng sau, nhưng pre-commit chỉ truyền các tệp đã staged theo thứ tự đường dẫn; vì vậy `files:` chỉ là điều kiện kích hoạt còn `args:` chỉ rõ cặp nguồn/đích (nguồn trước, ví dụ `values/strings.xml` trước `values-vi/strings.xml` với Android). Mã hook: `validate-copy`, `check-i18n-parity`, `check-font-coverage`.
+
+`validate-copy` và `check-font-coverage` chạy trên các định dạng mà lệnh quét thư mục cũng quét (Markdown, văn bản, JSON, HTML, YAML, JS/TS, Vue, Svelte; `validate-copy` thêm CSS và `.xcstrings`). Muốn soát định dạng văn bản khác, như `strings.xml` của Android hay `.strings` của iOS, hãy đặt `files:` cho hook.
 
 ### Giọng văn gọn (`PLAIN001`–`PLAIN007`)
 

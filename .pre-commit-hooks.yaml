@@ -3,7 +3,8 @@
   description: Deterministic linter for Vietnamese Unicode NFC, calques, tone placement, pronouns, and 16 industry regulatory rules.
   entry: vi-validate-copy
   language: python
-  types_or: [markdown, json, text, html, yaml]
+  types: [text]
+  files: \.(md|mdx|markdown|txt|json|html|htm|yaml|yml|ts|tsx|js|jsx|vue|svelte|css|xcstrings)$
 
 - id: check-i18n-parity
   name: DESIGN:OS Vietnamese i18n Catalog Parity Gate (JSON / xcstrings / Android XML)
@@ -17,4 +18,5 @@
   description: Audits 134 precomposed Vietnamese vowels, Đ/đ, and ₫ (U+20AB) against CSS unicode-range or TTF/OTF cmap tables.
   entry: vi-font-coverage
   language: python
-  types_or: [markdown, json, text, html]
+  types: [text]
+  files: \.(md|mdx|markdown|txt|json|html|htm|yaml|yml|ts|tsx|js|jsx|vue|svelte)$

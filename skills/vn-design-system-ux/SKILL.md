@@ -155,7 +155,7 @@ Complete the comprehensive release gate defined in [qa-checklist.md](references/
 |---|---|---|
 | **Copy & UX Linter** | `scripts/validate_copy.py` | Validates NFC, calques, registers, and domain rules (`UX001`–`UX007`) |
 | **i18n Parity Gate** | `scripts/check_i18n_parity.py` | Verifies key, placeholder, ICU plural, and cap parity (`en.json` <-> `vi.json`) |
-| **Font Coverage Checker** | `scripts/check_font_coverage.py` | Scans TTF/OTF cmap tables and WOFF2 unicode-ranges for 134 vi-VN glyphs |
+| **Font Coverage Checker** | `scripts/check_font_coverage.py` | Checks a .ttf/.otf cmap table, or the `unicode-range` of a stylesheet (`--from-css`), for all 134 Vietnamese letters and `₫`; .woff2 files are not read |
 
 ---
 

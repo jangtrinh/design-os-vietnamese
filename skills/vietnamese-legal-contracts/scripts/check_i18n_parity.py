@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# synced from shared/scripts/check_i18n_parity.py (9cb51f2f6612bbc8) — edit shared/ source, not this copy
+# synced from shared/scripts/check_i18n_parity.py (45e710dab85fdcb1) — edit shared/ source, not this copy
 """DESIGN:OS Vietnamese i18n Parity & UI Expansion Gate (en.json <-> vi.json).
 
 Pure Python 3.9+ standard library. Zero external pip dependencies.
@@ -27,9 +27,16 @@ import unicodedata
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
-PLACEHOLDER_RE = re.compile(
-    r"(\{\{\s*[\w.]+\s*\}\}|\{\s*[\w.]+\s*,\s*(?:number|date|time|plural|select|selectordinal)\b|\{\s*[\w.]+\s*\}|%\(\w+\)[sdif]|%(?:\d+\$)?(?:\.\d+)?[sdif@]|<\/?\d+>)"
+# printf formats: %d, %1$@, %02d, %,.2f, %lld, %llu. A lone “%u” or “% d” is prose (“100%unique”, “50% done”).
+PRINTF_FORMAT = (
+    r"%(?:\d+\$)?(?:-(?=[\d.+])|[+0,#])*\d*(?:\.\d+)?"
+    r"(?:(?:hh|ll|[hlqLzjt])?[dif]|(?:hh|ll|[hlqzjt])u|[s@])"
 )
+PLACEHOLDER_RE = re.compile(
+    r"(%%|\{\{\s*[\w.]+\s*\}\}|\{\s*[\w.]+\s*,\s*(?:number|date|time|plural|select|selectordinal)\b|"
+    r"\{\s*[\w.]+\s*\}|%\(\w+\)[sdif]|" + PRINTF_FORMAT + r"|<\/?\d+>)"
+)
+ICU_BRANCHES_RE = re.compile(r"\{\s*[\w.]+\s*,\s*(?:plural|select|selectordinal)\b")
 ICU_PLURAL_RE = re.compile(r"\{\s*[\w.]+\s*,\s*plural\s*,", re.IGNORECASE)
 ICU_FORBIDDEN_BRANCH_RE = re.compile(r"(?<!\w)(zero|one|two|few|many)\s*\{")
 
@@ -113,27 +120,54 @@ def _flatten_android_xml(path: pathlib.Path) -> Dict[str, str]:
 
 
 def extract_placeholders(text: str) -> Set[str]:
+    """Placeholders in ``text``. A printf argument without a number gets its position: “%@” is “%1$@”.
+
+    Every branch of a plural or select repeats its arguments, so counting restarts inside each one.
+    """
     tokens: Set[str] = set()
+    open_braces: List[int] = []
+    arguments: Dict[int, int] = {}
+    scanned = 0 if ICU_BRANCHES_RE.search(text) else len(text)
     for m in PLACEHOLDER_RE.finditer(text):
+        for i in range(scanned, m.start()):
+            if text[i] == "{":
+                open_braces.append(i)
+            elif text[i] == "}" and open_braces:
+                open_braces.pop()
+        scanned = max(scanned, m.start())
         raw = m.group(1).strip()
+        if raw == "%%":
+            continue
         if raw.startswith("{{"):
             inner = raw[2:-2].strip()
             tokens.add("{{" + inner + "}}")
         elif raw.startswith("{"):
             inner = raw[1:].rstrip("}").split(",", 1)[0].strip()
             tokens.add("{" + inner + "}")
+        elif raw.startswith(("%(", "<")):
+            tokens.add(raw)
+        elif "$" in raw:
+            tokens.add(raw)
         else:
-            tokens.add(re.sub(r"\s+", "", raw))
+            branch = open_braces[-1] if open_braces else -1
+            arguments[branch] = arguments.get(branch, 0) + 1
+            tokens.add(f"%{arguments[branch]}${raw[1:]}")
     return tokens
 
 
 def compare_catalogs(en_path: pathlib.Path, vi_path: pathlib.Path) -> List[dict]:
-    if en_path.suffix.lower() == ".xcstrings" or vi_path.suffix.lower() == ".xcstrings":
+    string_catalogs = [p.suffix.lower() == ".xcstrings" for p in (en_path, vi_path)]
+    if any(string_catalogs) and not all(string_catalogs):
+        raise ValueError(
+            f"cannot compare {en_path.name} with {vi_path.name}: a .xcstrings catalog holds both "
+            "languages, so pass that one file on its own"
+        )
+    if all(string_catalogs):
         xc_data = json.loads(en_path.read_text(encoding="utf-8"))
         src_lang = xc_data.get("sourceLanguage", "en")
-        strings_obj = xc_data.get("strings", {})
-        en_flat = _flatten_xcstrings_locale(strings_obj, src_lang, is_source=True)
-        vi_flat = _flatten_xcstrings_locale(strings_obj, "vi", is_source=False)
+        vi_data = json.loads(vi_path.read_text(encoding="utf-8"))
+        en_flat = _flatten_xcstrings_locale(xc_data.get("strings", {}), src_lang, is_source=True)
+        vi_flat = _flatten_xcstrings_locale(vi_data.get("strings", {}), "vi", is_source=False)
     elif en_path.suffix.lower() == ".xml" and vi_path.suffix.lower() == ".xml":
         en_flat = _flatten_android_xml(en_path)
         vi_flat = _flatten_android_xml(vi_path)

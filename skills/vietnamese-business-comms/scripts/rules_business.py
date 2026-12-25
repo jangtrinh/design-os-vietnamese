@@ -235,7 +235,7 @@ def check_line(ctx: Any, lineno: int, raw_line: str, line: str) -> Iterator[Tupl
                 )
 
     # 3. MKT002: Promotional discount > 50% without centralized promotion annotation
-    has_tap_trung = bool(KHUYEN_MAI_TAP_TRUNG_RE.search(ctx.text))
+    has_tap_trung = ctx.mentions(KHUYEN_MAI_TAP_TRUNG_RE)
     if not has_tap_trung:
         for m in DISCOUNT_OVER_50_RE.finditer(line):
             yield (

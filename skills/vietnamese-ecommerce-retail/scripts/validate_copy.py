@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# synced from shared/scripts/validate_copy.py (5379e5c4c53812cb) — edit shared/ source, not this copy
+# synced from shared/scripts/validate_copy.py (a006a91dacb9bfe6) — edit shared/ source, not this copy
 """DESIGN:OS Vietnamese Copy, Typography, & Compliance Validator (vi-VN).
 
 Pure Python 3.9+ standard library. Zero external pip dependencies.
@@ -16,7 +16,8 @@ Usage:
 Exit codes:
     0 = clean (or warnings only without --strict)
     1 = errors present (or any warning when --strict is set)
-    2 = invalid CLI arguments or missing target files
+    2 = invalid CLI arguments or missing target files (also when only some are missing;
+        the files that do exist are still checked and reported)
 """
 from __future__ import annotations
 
@@ -137,6 +138,11 @@ class Finding:
         if self.hint:
             head += f"\n      → {self.hint}"
         return head
+
+
+def unreadable(path: pathlib.Path, exc: Exception) -> Finding:
+    hint = "save the file as UTF-8, then check it again" if isinstance(exc, UnicodeDecodeError) else ""
+    return Finding("IO001", ERROR, path, 1, 1, "", f"cannot read UTF-8 file: {exc}", hint)
 
 
 # --------------------------------------------------------------------------- #
@@ -409,6 +415,91 @@ def mask_code(lines: Sequence[str], is_markdown: bool, is_json: bool = False) ->
     return masked
 
 
+VIETNAMESE_LETTERS = (
+    "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ"
+    "ÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ"
+)
+CODE_COPY_RE = re.compile(
+    r"/\*.*?(?:\*/|\Z)|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`", re.DOTALL
+)
+JSON_STRING_RE = re.compile(r'"(?:\\.|[^"\\\n])*"')
+# A comment is matched first so that “<script>” mentioned inside it does not open a block.
+HTML_CODE_BLOCK_RE = re.compile(
+    r"<!--.*?(?:-->|\Z)|<(style|script)\b[^>]*(?<!/)>(?P<code>.*?)(?=</\1|\Z)", re.DOTALL | re.IGNORECASE
+)
+HTML_TAG_RE = re.compile(
+    r"</?[a-z][^\s\"'<>/=]*"
+    r"(?:\s+[^\s\"'<>/=,%]+(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|\{[^{}]*\}|[^\s\"'<>=`]+))?)*\s*/?>",
+    re.IGNORECASE,
+)
+# Inside a script, “a<b … c>d” is a comparison: only a tag whose attributes are all quoted counts.
+QUOTED_TAG_RE = re.compile(
+    r"</?[a-z][^\s\"'<>/=]*(?:\s+[^\s\"'<>/=]+=(?:\"[^\"]*\"|'[^']*'))*\s*/?>", re.IGNORECASE
+)
+HTML_ATTRIBUTE_RE = re.compile(r"([\w:@.-]+)\s*=\s*(\"[^\"]*\"|'[^']*')")
+VISIBLE_ATTRIBUTES = ("alt", "title", "placeholder", "label", "content", "summary", "aria-label")
+VIETNAMESE_COPY_RE = re.compile("[₫" + VIETNAMESE_LETTERS + "]|(?<![A-Za-z])(?:VND|vnd)\\b")
+
+
+def _keep_only(regex: "re.Pattern[str]", text: str, is_copy) -> str:
+    """Blank everything except the matches that are copy; length and line breaks stay the same."""
+    out: List[str] = []
+    end = 0
+    for m in regex.finditer(text):
+        if is_copy(m):
+            out += [_blank(text[end:m.start()]), m.group(0)]
+            end = m.end()
+    return "".join(out) + _blank(text[end:])
+
+
+def _blank(text: str) -> str:
+    return re.sub(r"[^\n]", " ", text)
+
+
+def _copy_in_code(text: str) -> str:
+    """Comments and quoted strings of a style sheet or script that hold Vietnamese text or a price in đồng."""
+    return _keep_only(CODE_COPY_RE, text, lambda m: VIETNAMESE_COPY_RE.search(m.group(0)))
+
+
+def _copy_in_tag(match: "re.Match[str]") -> str:
+    return _keep_only(
+        HTML_ATTRIBUTE_RE, match.group(0),
+        lambda m: m.group(1).lower() in VISIBLE_ATTRIBUTES or VIETNAMESE_COPY_RE.search(m.group(2)),
+    )
+
+
+def _copy_in_markup(text: str) -> str:
+    out: List[str] = []
+    end = 0
+    for block in HTML_CODE_BLOCK_RE.finditer(text):
+        if block.group("code") is None:
+            continue
+        out.append(HTML_TAG_RE.sub(_copy_in_tag, text[end:block.start("code")]))
+        out.append(QUOTED_TAG_RE.sub(_copy_in_tag, _copy_in_code(block.group("code"))))
+        end = block.end()
+    return "".join(out) + HTML_TAG_RE.sub(_copy_in_tag, text[end:])
+
+
+def mask_machine_numbers(lines: Sequence[str], masked: Sequence[str], suffix: str) -> List[str]:
+    """Copy of ``masked`` for the number-format rules: numbers that only a machine reads are blanked.
+
+    Quotes and tags are paired on the original ``lines``; ``masked`` has lost the quote after a URL.
+    """
+    if suffix not in (".css", ".json", ".xcstrings", ".html", ".htm", ".vue", ".svelte"):
+        return list(masked)
+    text = "\n".join(lines)
+    if suffix == ".css":
+        text = _copy_in_code(text)
+    elif suffix in (".json", ".xcstrings"):
+        text = _keep_only(JSON_STRING_RE, text, lambda m: True)
+    else:
+        text = _copy_in_markup(text)
+    return [
+        "".join(ch if seen != " " else " " for ch, seen in zip(line, visible))
+        for line, visible in zip(masked, text.split("\n"))
+    ]
+
+
 # --------------------------------------------------------------------------- #
 # Suppression Directives
 # --------------------------------------------------------------------------- #
@@ -527,11 +618,28 @@ DIACRITIC_RE = re.compile(
 )
 
 # Mojibake (UTF-8 bytes decoded as Latin-1 / Windows-1252)
-MOJIBAKE_RE = re.compile(
-    r"(?:Ã¡|Ã |áº¡|áº£|Ã£|Ã¢|áº¥|áº§|áº©|áº«|áº­|Äƒ|áº¯|áº±|áº³|áºµ|áº·|"
-    r"Ã©|Ã¨|áº¹|áº»|áº½|Ãª|áº¿|á» |á»ƒ|á»…|á»‡|Ä‘|Ä |Æ°|á»©|á»«|á»­|á»¯|á»±|"
-    r"Æ¡|á»›|á» |á»Ÿ|á»¡|á»£|Ã´|á»‘|á»“|á»•|á»—|á»™)"
-)
+def _build_mojibake_re() -> "re.Pattern[str]":
+    """Match every Vietnamese letter as it looks after its UTF-8 bytes were read as CP1252 or Latin-1.
+
+    Correct uppercase text can hold “Ã” before a quote, a no-break space or a bullet (“MÃ”, ĐÃ LÊN),
+    so those pairs need more evidence: a lowercase letter before, or a letter right after. A garbled
+    “CÓ” or “VÕ” at the end of an uppercase word looks the same as “MÃ“” or “XÃ•” and is not reported.
+    """
+    garbled = set()
+    for raw in (letter.encode("utf-8") for letter in VIETNAMESE_LETTERS):
+        garbled.add(raw.decode("latin-1"))
+        garbled.add("".join(bytes([b]).decode("cp1252", errors="ignore") or chr(b) for b in raw))
+    ambiguous = {"Ã" + ch for ch in "\u00a0\u00ad’“”•"}
+    letter = r"[^\W\d_]"
+    upper = "[A-Z" + VIETNAMESE_LETTERS[len(VIETNAMESE_LETTERS) // 2:] + "]"
+    after_lowercase = f"(?<={letter})(?<!{upper})Ã[ \u00a0\u00ad’“”•]"
+    starts_a_word = f"(?<!{letter})Ã\u00ad(?={letter})"
+    before_a_letter = f"Ã(?:[’”•]|“(?![^”\\n]{{0,80}}”))(?={letter})"
+    plain = "|".join(re.escape(g) for g in sorted(garbled - ambiguous, key=len, reverse=True))
+    return re.compile(f"{plain}|{after_lowercase}|{starts_a_word}|{before_a_letter}")
+
+
+MOJIBAKE_RE = _build_mojibake_re()
 
 # Syntactic translationese patterns (structural English word-order calques)
 SYNTACTIC_CALQUES: Tuple[Tuple[re.Pattern, str, str], ...] = (
@@ -910,7 +1018,7 @@ DOCTYPES: Dict[str, str] = {}
 
 
 class Context:
-    __slots__ = ("path", "lines", "masked", "text", "register", "doctype", "is_markdown")
+    __slots__ = ("path", "lines", "masked", "text", "register", "doctype", "is_markdown", "_mentions")
 
     def __init__(self, path, lines, masked, text, register, doctype, is_markdown):
         self.path = path
@@ -920,6 +1028,13 @@ class Context:
         self.register = register
         self.doctype = doctype
         self.is_markdown = is_markdown
+        self._mentions: Dict[object, bool] = {}
+
+    def mentions(self, regex) -> bool:
+        """True when the document matches ``regex`` anywhere; searched once per document, not per line."""
+        if regex not in self._mentions:
+            self._mentions[regex] = bool(regex.search(self.text or ""))
+        return self._mentions[regex]
 
 
 def _resolve_domain_skill_dir(domain: str) -> Optional[pathlib.Path]:
@@ -1039,7 +1154,7 @@ class Validator:
         try:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
-            return [Finding("IO001", ERROR, path, 1, 1, "", f"cannot read UTF-8 file: {exc}")]
+            return [unreadable(path, exc)]
         return self.check_text(text, path)
 
     def check_text(self, text: str, path: pathlib.Path = pathlib.Path("<stdin>")) -> List[Finding]:
@@ -1107,6 +1222,7 @@ class Validator:
 
     def _check_text_rules(self, lines: Sequence[str], masked: Sequence[str],
                           path: pathlib.Path, emit) -> None:
+        number_lines = mask_machine_numbers(lines, masked, path.suffix.lower())
         for i, line in enumerate(masked, 1):
             # 1. Calque blocklist (longest span wins, one finding per winning span)
             hits = [
@@ -1235,25 +1351,26 @@ class Validator:
                 )
 
             # 5. Numbers & Currency
-            for m in NUM_COMMA_GROUP_RE.finditer(line):
+            number_line = number_lines[i - 1]
+            for m in NUM_COMMA_GROUP_RE.finditer(number_line):
                 fixed = m.group(0).replace(",", ".")
                 emit("NUM001", ERROR, i, m.start() + 1, m.group(0),
                      f"comma-grouped number “{m.group(0)}”", f"write “{fixed}”")
 
-            for m in NUM_UNGROUPED_RE.finditer(line):
+            for m in NUM_UNGROUPED_RE.finditer(number_line):
                 emit("NUM002", WARN, i, m.start() + 1, m.group(0),
                      f"ungrouped currency amount “{m.group(0)}”",
                      "group thousands with periods (e.g. 50.000 ₫), or use tỷ/triệu scale in prose")
 
-            for m in NUM_DOT_DECIMAL_RE.finditer(line):
+            for m in NUM_DOT_DECIMAL_RE.finditer(number_line):
                 fixed = m.group(0).replace(".", ",", 1)
                 emit("NUM003", ERROR, i, m.start() + 1, m.group(0),
                      f"period used as a decimal separator in “{m.group(0)}”", f"write “{fixed}”")
 
-            for m in SQM_RE.finditer(line):
+            for m in SQM_RE.finditer(number_line):
                 unit_raw = m.group(1)
-                before = line[max(0, m.start() - 25):m.start()]
-                after = line[m.end():min(len(line), m.end() + 20)]
+                before = number_line[max(0, m.start() - 25):m.start()]
+                after = number_line[m.end():m.end() + 20]
                 # Guard Apple M2/M3, SSD M2, BMW M2/M3 when capitalized M2/M3 or in hardware context
                 if unit_raw in ("M2", "M3") and (
                     HARDWARE_M2_CONTEXT_RE.search(before) or HARDWARE_M2_CONTEXT_RE.search(after)
@@ -1441,7 +1558,9 @@ class Validator:
 # --------------------------------------------------------------------------- #
 # Deterministic Auto-Fixers (NFC & Tone Placement)
 # --------------------------------------------------------------------------- #
-def collect(paths: Iterable[str], extensions: Sequence[str]) -> List[pathlib.Path]:
+def collect(paths: Iterable[str], extensions: Sequence[str],
+            missing: Optional[List[str]] = None) -> List[pathlib.Path]:
+    """Files to check. Paths that do not exist are printed and appended to ``missing``."""
     out: List[pathlib.Path] = []
     for raw in paths:
         p = pathlib.Path(raw)
@@ -1459,7 +1578,9 @@ def collect(paths: Iterable[str], extensions: Sequence[str]) -> List[pathlib.Pat
         elif p.exists():
             out.append(p)
         else:
-            print(f"warning: no such path: {p}", file=sys.stderr)
+            print(f"error: no such path: {p}", file=sys.stderr)
+            if missing is not None:
+                missing.append(raw)
     return out
 
 
@@ -1507,6 +1628,15 @@ def fix_tone(path: pathlib.Path, style: str) -> bool:
     with path.open("w", encoding="utf-8", newline="") as handle:
         handle.write(updated)
     return True
+
+
+def _read_stdin() -> str:
+    """Read stdin as strict UTF-8 whatever the locale says."""
+    try:
+        sys.stdin.reconfigure(encoding="utf-8", errors="strict")
+    except (AttributeError, ValueError, OSError):
+        pass
+    return sys.stdin.read()
 
 
 def _force_utf8_output() -> None:
@@ -1660,10 +1790,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                           plain_phrases=load_plain_phrases(refs_dirs),
                           max_sentence_words=args.max_sentence_words)
     findings: List[Finding] = []
+    missing_paths: List[str] = []
 
     if args.paths == ["-"]:
-        stdin_text = sys.stdin.read()
-        if args.output:
+        stdin_text: Optional[str] = None
+        try:
+            stdin_text = _read_stdin()
+        except UnicodeDecodeError as exc:
+            findings.append(unreadable(pathlib.Path("<stdin>"), exc))
+        if args.output and stdin_text is not None:
             out_path = pathlib.Path(args.output)
             if out_path.parent and not out_path.parent.exists():
                 out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1673,7 +1808,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             out_path.write_text(out_text, encoding="utf-8")
             if args.fix or args.fix_tone:
                 stdin_text = out_text
-        findings.extend(validator.check_text(stdin_text, pathlib.Path("<stdin>")))
+        if stdin_text is not None:
+            findings.extend(validator.check_text(stdin_text, pathlib.Path("<stdin>")))
         files_checked_count = 1
     else:
         extensions = tuple(
@@ -1681,7 +1817,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             for e in (x.strip() for x in args.ext.split(","))
             if e
         )
-        files = collect(args.paths, extensions)
+        files = collect(args.paths, extensions, missing_paths)
         if not files:
             print("no files to check", file=sys.stderr)
             return 2
@@ -1691,16 +1827,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if len(files) > 1:
                 print("validate_copy.py: error: --output requires a single input file", file=sys.stderr)
                 return 2
-            out_path = pathlib.Path(args.output)
-            if out_path.parent and not out_path.parent.exists():
-                out_path.parent.mkdir(parents=True, exist_ok=True)
-            src_text = files[0].read_text(encoding="utf-8")
-            out_text = unicodedata.normalize("NFC", src_text)
-            if args.fix_tone:
-                out_text = convert_tone_style(out_text, args.fix_tone)
-            out_path.write_text(out_text, encoding="utf-8")
-            if (args.fix or args.fix_tone) and out_path.is_file():
-                target_files = [out_path]
+            try:
+                src_text: Optional[str] = files[0].read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                src_text = None  # check_file below reports why
+            if src_text is not None:
+                out_path = pathlib.Path(args.output)
+                if out_path.parent and not out_path.parent.exists():
+                    out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_text = unicodedata.normalize("NFC", src_text)
+                if args.fix_tone:
+                    out_text = convert_tone_style(out_text, args.fix_tone)
+                out_path.write_text(out_text, encoding="utf-8")
+                if (args.fix or args.fix_tone) and out_path.is_file():
+                    target_files = [out_path]
         else:
             if args.fix:
                 for path in files:
@@ -1732,7 +1872,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if findings:
             print()
         print(f"{files_checked_count} file(s) checked · {errors} error(s) · {warnings} warning(s)")
-        if not findings:
+        if not findings and not missing_paths:
             print("clean")
 
     if validator.suggestions:
@@ -1745,6 +1885,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             file=sys.stderr,
         )
 
+    if missing_paths:
+        print(f"{len(missing_paths)} path(s) not found and not checked", file=sys.stderr)
+        return 2
     if errors:
         return 1
     if warnings and args.strict:
