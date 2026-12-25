@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# synced from shared/scripts/validate_copy.py (dc7c0b2c95c5e186) — edit shared/ source, not this copy
+# synced from shared/scripts/validate_copy.py (b890292812275496) — edit shared/ source, not this copy
 """DESIGN:OS Vietnamese Copy, Typography, & Compliance Validator (vi-VN).
 
 Pure Python 3.9+ standard library. Zero external pip dependencies.
@@ -423,15 +423,22 @@ CODE_COPY_RE = re.compile(
     r"/\*.*?(?:\*/|\Z)|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`", re.DOTALL
 )
 JSON_STRING_RE = re.compile(r'"(?:\\.|[^"\\\n])*"')
-HTML_CODE_BLOCK_RE = re.compile(r"(<(style|script)\b[^>]*>)(.*?)(?=</\2|\Z)", re.DOTALL | re.IGNORECASE)
+# A comment is matched first so that “<script>” mentioned inside it does not open a block.
+HTML_CODE_BLOCK_RE = re.compile(
+    r"<!--.*?(?:-->|\Z)|<(style|script)\b[^>]*(?<!/)>(?P<code>.*?)(?=</\1|\Z)", re.DOTALL | re.IGNORECASE
+)
 HTML_TAG_RE = re.compile(
     r"</?[a-z][^\s\"'<>/=]*"
     r"(?:\s+[^\s\"'<>/=,%]+(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|\{[^{}]*\}|[^\s\"'<>=`]+))?)*\s*/?>",
     re.IGNORECASE,
 )
+# Inside a script, “a<b … c>d” is a comparison: only a tag whose attributes are all quoted counts.
+QUOTED_TAG_RE = re.compile(
+    r"</?[a-z][^\s\"'<>/=]*(?:\s+[^\s\"'<>/=]+=(?:\"[^\"]*\"|'[^']*'))*\s*/?>", re.IGNORECASE
+)
 HTML_ATTRIBUTE_RE = re.compile(r"([\w:@.-]+)\s*=\s*(\"[^\"]*\"|'[^']*')")
 VISIBLE_ATTRIBUTES = ("alt", "title", "placeholder", "label", "content", "summary", "aria-label")
-VIETNAMESE_COPY_RE = re.compile("[₫" + VIETNAMESE_LETTERS + "]|\\bVND\\b")
+VIETNAMESE_COPY_RE = re.compile("[₫" + VIETNAMESE_LETTERS + "]|\\b(?:VND|vnd)\\b")
 
 
 def _keep_only(regex: "re.Pattern[str]", text: str, is_copy) -> str:
@@ -461,6 +468,18 @@ def _copy_in_tag(match: "re.Match[str]") -> str:
     )
 
 
+def _copy_in_markup(text: str) -> str:
+    out: List[str] = []
+    end = 0
+    for block in HTML_CODE_BLOCK_RE.finditer(text):
+        if block.group("code") is None:
+            continue
+        out.append(HTML_TAG_RE.sub(_copy_in_tag, text[end:block.start("code")]))
+        out.append(QUOTED_TAG_RE.sub(_copy_in_tag, _copy_in_code(block.group("code"))))
+        end = block.end()
+    return "".join(out) + HTML_TAG_RE.sub(_copy_in_tag, text[end:])
+
+
 def mask_machine_numbers(lines: Sequence[str], masked: Sequence[str], suffix: str) -> List[str]:
     """Copy of ``masked`` for the number-format rules: numbers that only a machine reads are blanked.
 
@@ -474,8 +493,7 @@ def mask_machine_numbers(lines: Sequence[str], masked: Sequence[str], suffix: st
     elif suffix in (".json", ".xcstrings"):
         text = _keep_only(JSON_STRING_RE, text, lambda m: True)
     else:
-        text = HTML_CODE_BLOCK_RE.sub(lambda m: m.group(1) + _copy_in_code(m.group(3)), text)
-        text = HTML_TAG_RE.sub(_copy_in_tag, text)
+        text = _copy_in_markup(text)
     return [
         "".join(ch if seen != " " else " " for ch, seen in zip(line, visible))
         for line, visible in zip(masked, text.split("\n"))

@@ -48,6 +48,11 @@ class NumbersInCodeTests(unittest.TestCase):
             "a.json": ('{"n":[100,200],"t":"Giá 1,250,000 đồng"}\n', ("NUM001", 1, 25, "1,250,000")),
             "ld.html": ('<script type="application/ld+json">{"n":[100,200],"t":"Tăng 12.5%"}</script>\n',
                         ("NUM003", 1, 61, "12.5%")),
+            "comment.html": ("<!-- nạp <script> ở cuối -->\n<p>Giá 1,250,000 đồng</p>\n<script>x()</script>\n",
+                             ("NUM001", 2, 8, "1,250,000")),
+            "src.vue": ('<script src="./a.js" />\n<template><p>Giá 1,250,000 đồng</p></template>\n',
+                        ("NUM001", 2, 18, "1,250,000")),
+            "fee.html": ("<script>\nfee = '1250000 vnd'\n</script>\n", ("NUM002", 2, 8, "1250000 vnd")),
             "price.vue": ("<script>\nconst fee = '1,250,000 ₫'\n</script>\n", ("NUM001", 2, 14, "1,250,000")),
             "value.html": ('<input value="1,250,000 VND">\n', ("NUM001", 1, 15, "1,250,000")),
             "a.css": ("/* Giá 1,250,000 đồng */ .a{width:1.5%}\n", ("NUM001", 1, 8, "1,250,000")),
@@ -72,6 +77,8 @@ class NumbersInCodeTests(unittest.TestCase):
     def test_less_than_sign_in_a_script_string_is_not_a_tag(self) -> None:
         text = '<script>\nconst s = "Nếu a<b thì tăng 12.5% khi c>d";\n</script>\n'
         self.assertEqual([hit[:2] for hit in self.numbers(text, "a.html")], [("NUM003", 2)])
+        area = '<script>\nconst s = "Nếu a<b thì còn 120 m2 khi c>d";\n</script>\n'
+        self.assertEqual([hit[:2] for hit in self.numbers(area, "a.html")], [("NUM004", 2)])
         markup = '<script>\nbox.innerHTML = `<p style="width:12.5%">Tăng nhanh</p>`;\n</script>\n'
         self.assertEqual(self.numbers(markup, "a.html"), [])
 
