@@ -34,6 +34,6 @@
 
 - `python3 shared/scripts/validate_copy.py <path> --domain <domain> --register <register>`
 - `python3 shared/scripts/check_i18n_parity.py --source <en.json> --target <vi.json> --json`
-- `python3 shared/scripts/check_font_coverage.py --css <tokens.css>`
+- `python3 shared/scripts/check_font_coverage.py --from-css <tokens.css>`
 - `python3 tools/verify_ukmc.py`
 - `python3 scripts/self_check.py`
