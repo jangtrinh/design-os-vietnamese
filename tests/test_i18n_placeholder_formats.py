@@ -51,6 +51,10 @@ class PlaceholderFormatTests(unittest.TestCase):
         self.assertEqual(self.rules("%s sent %s", "%s đã gửi"), ["I18N003"])
         self.assertEqual(self.rules("%@ has %lld items", "%lld mục của %@"), ["I18N003"])
 
+    def test_literal_braces_do_not_restart_the_count(self) -> None:
+        self.assertEqual(self.rules("Key {%s} = %d", "Khóa %1$s = %2$d"), [])
+        self.assertEqual(self.rules("Key {%s} = %d", "Khóa {%d} = %s"), ["I18N003"])
+
     def test_plural_branches_may_differ_in_number(self) -> None:
         source = "{count, plural, one {%d item} other {%d items}}"
         for target in ("{count, plural, other {%d mục}}", "{count, plural, other {%1$d mục}}"):
