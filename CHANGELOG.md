@@ -5,11 +5,11 @@ All notable changes to `design-os-vietnamese` are documented in this file.
 ## [Unreleased]
 
 ### Changed
-- README and site: new design-standard cover and flow images, social preview, FREE-only wording, corrected counts (269 tests, 126 anchors, 139 rules).
+- README and site: new design-standard cover and flow images, social preview, FREE-only wording, corrected counts (270 tests, 126 anchors, 139 rules).
 - CI runs on `ubuntu-24.04` so Python 3.9 still installs. `ubuntu-latest` (26.04) has no 3.9 build.
 - Vietnamese page: 139 rules (30 core, 109 domain) and the same social preview as the English page.
-- Public counts: 139 rules, 126 anchors, 16 skills, 269 tests. Removed the unused Vietnamese social image.
-- Test wording says 269 tests plus 489 domain pairs and 86 context pairs.
+- Public counts: 139 rules, 126 anchors, 16 skills, 270 tests. Removed the unused Vietnamese social image.
+- Test wording says 270 tests plus 489 domain pairs and 86 context pairs.
 
 ### Fixed
 - **Input that was never read is no longer "clean"**: `vi-validate-copy` and `vi-font-coverage` exit 2 when a path does not exist, even next to good files. A file, stdin or `--output` source that is not UTF-8 is reported (`IO001`, or exit 2 in the font checker) instead of being skipped or crashing. `vi-i18n-parity` refuses to pair an `.xcstrings` catalog with another format, and reads the second of two `.xcstrings` files instead of ignoring it.
