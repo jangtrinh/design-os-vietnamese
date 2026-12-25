@@ -188,7 +188,7 @@ def check_line(ctx, lineno: int, raw: str, masked: str) -> Iterator[Tuple[str, s
                 continue
             if rate_val > 50.0:
                 is_concentrated = bool(
-                    CONCENTRATED_PROMO_RE.search(masked) or CONCENTRATED_PROMO_RE.search(ctx.text)
+                    CONCENTRATED_PROMO_RE.search(masked) or ctx.mentions(CONCENTRATED_PROMO_RE)
                 )
                 if not is_concentrated:
                     yield (

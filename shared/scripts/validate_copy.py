@@ -988,7 +988,7 @@ DOCTYPES: Dict[str, str] = {}
 
 
 class Context:
-    __slots__ = ("path", "lines", "masked", "text", "register", "doctype", "is_markdown")
+    __slots__ = ("path", "lines", "masked", "text", "register", "doctype", "is_markdown", "_mentions")
 
     def __init__(self, path, lines, masked, text, register, doctype, is_markdown):
         self.path = path
@@ -998,6 +998,13 @@ class Context:
         self.register = register
         self.doctype = doctype
         self.is_markdown = is_markdown
+        self._mentions: Dict[object, bool] = {}
+
+    def mentions(self, regex) -> bool:
+        """True when the document matches ``regex`` anywhere; searched once per document, not per line."""
+        if regex not in self._mentions:
+            self._mentions[regex] = bool(regex.search(self.text or ""))
+        return self._mentions[regex]
 
 
 def _resolve_domain_skill_dir(domain: str) -> Optional[pathlib.Path]:

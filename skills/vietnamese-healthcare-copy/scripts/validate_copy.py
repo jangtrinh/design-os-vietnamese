@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# synced from shared/scripts/validate_copy.py (b36088f6d1b95fdd) — edit shared/ source, not this copy
+# synced from shared/scripts/validate_copy.py (c391662035f3d5ef) — edit shared/ source, not this copy
 """DESIGN:OS Vietnamese Copy, Typography, & Compliance Validator (vi-VN).
 
 Pure Python 3.9+ standard library. Zero external pip dependencies.
@@ -989,7 +989,7 @@ DOCTYPES: Dict[str, str] = {}
 
 
 class Context:
-    __slots__ = ("path", "lines", "masked", "text", "register", "doctype", "is_markdown")
+    __slots__ = ("path", "lines", "masked", "text", "register", "doctype", "is_markdown", "_mentions")
 
     def __init__(self, path, lines, masked, text, register, doctype, is_markdown):
         self.path = path
@@ -999,6 +999,13 @@ class Context:
         self.register = register
         self.doctype = doctype
         self.is_markdown = is_markdown
+        self._mentions: Dict[object, bool] = {}
+
+    def mentions(self, regex) -> bool:
+        """True when the document matches ``regex`` anywhere; searched once per document, not per line."""
+        if regex not in self._mentions:
+            self._mentions[regex] = bool(regex.search(self.text or ""))
+        return self._mentions[regex]
 
 
 def _resolve_domain_skill_dir(domain: str) -> Optional[pathlib.Path]:

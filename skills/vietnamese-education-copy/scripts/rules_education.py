@@ -122,6 +122,7 @@ GRAD_WORK_MISMATCH_RE = re.compile(
 )
 
 # EDU011: Preschool assessment under VBHN 01/VBHN-BGDĐT forbids numeric scores and K-12 academic performance tiers
+PRESCHOOL_CONTEXT_RE = re.compile(r"(?<!\w)(?:mầm\s+non|mẫu\s+giáo|nhà\s+trẻ)(?!\w)", re.IGNORECASE)
 PRESCHOOL_NUMERIC_GRADE_RE = re.compile(
     r"(?<!\w)(?:"
     r"điểm\s+\d+(?:[.,]\d+)?(?:\s*/\s*10)?|"
@@ -209,7 +210,7 @@ def check_line(ctx, lineno: int, raw: str, masked: str):
 
     # EDU011: Preschool assessment under VBHN 01/VBHN-BGDĐT
     is_preschool = (doctype == "preschool-report") or (
-        not doctype and bool(re.search(r"(?<!\w)(?:mầm\s+non|mẫu\s+giáo|nhà\s+trẻ)(?!\w)", ctx.text or "", re.IGNORECASE))
+        not doctype and ctx.mentions(PRESCHOOL_CONTEXT_RE)
     )
     if is_preschool:
         for match in PRESCHOOL_NUMERIC_GRADE_RE.finditer(masked):
