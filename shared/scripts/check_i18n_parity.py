@@ -127,7 +127,13 @@ def extract_placeholders(text: str) -> Set[str]:
 
 
 def compare_catalogs(en_path: pathlib.Path, vi_path: pathlib.Path) -> List[dict]:
-    if en_path.suffix.lower() == ".xcstrings" or vi_path.suffix.lower() == ".xcstrings":
+    string_catalogs = [p.suffix.lower() == ".xcstrings" for p in (en_path, vi_path)]
+    if any(string_catalogs) and not all(string_catalogs):
+        raise ValueError(
+            f"cannot compare {en_path.name} with {vi_path.name}: a .xcstrings catalog holds both "
+            "languages, so pass that one file on its own"
+        )
+    if all(string_catalogs):
         xc_data = json.loads(en_path.read_text(encoding="utf-8"))
         src_lang = xc_data.get("sourceLanguage", "en")
         strings_obj = xc_data.get("strings", {})

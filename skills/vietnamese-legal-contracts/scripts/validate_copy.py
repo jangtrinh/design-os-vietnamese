@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# synced from shared/scripts/validate_copy.py (5379e5c4c53812cb) — edit shared/ source, not this copy
+# synced from shared/scripts/validate_copy.py (9d8edddb997dce32) — edit shared/ source, not this copy
 """DESIGN:OS Vietnamese Copy, Typography, & Compliance Validator (vi-VN).
 
 Pure Python 3.9+ standard library. Zero external pip dependencies.
@@ -16,7 +16,8 @@ Usage:
 Exit codes:
     0 = clean (or warnings only without --strict)
     1 = errors present (or any warning when --strict is set)
-    2 = invalid CLI arguments or missing target files
+    2 = invalid CLI arguments or missing target files (also when only some are missing;
+        the files that do exist are still checked and reported)
 """
 from __future__ import annotations
 
@@ -137,6 +138,11 @@ class Finding:
         if self.hint:
             head += f"\n      → {self.hint}"
         return head
+
+
+def unreadable(path: pathlib.Path, exc: Exception) -> Finding:
+    hint = "save the file as UTF-8, then check it again" if isinstance(exc, UnicodeDecodeError) else ""
+    return Finding("IO001", ERROR, path, 1, 1, "", f"cannot read UTF-8 file: {exc}", hint)
 
 
 # --------------------------------------------------------------------------- #
@@ -1039,7 +1045,7 @@ class Validator:
         try:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
-            return [Finding("IO001", ERROR, path, 1, 1, "", f"cannot read UTF-8 file: {exc}")]
+            return [unreadable(path, exc)]
         return self.check_text(text, path)
 
     def check_text(self, text: str, path: pathlib.Path = pathlib.Path("<stdin>")) -> List[Finding]:
@@ -1441,7 +1447,9 @@ class Validator:
 # --------------------------------------------------------------------------- #
 # Deterministic Auto-Fixers (NFC & Tone Placement)
 # --------------------------------------------------------------------------- #
-def collect(paths: Iterable[str], extensions: Sequence[str]) -> List[pathlib.Path]:
+def collect(paths: Iterable[str], extensions: Sequence[str],
+            missing: Optional[List[str]] = None) -> List[pathlib.Path]:
+    """Files to check. Paths that do not exist are printed and appended to ``missing``."""
     out: List[pathlib.Path] = []
     for raw in paths:
         p = pathlib.Path(raw)
@@ -1459,7 +1467,9 @@ def collect(paths: Iterable[str], extensions: Sequence[str]) -> List[pathlib.Pat
         elif p.exists():
             out.append(p)
         else:
-            print(f"warning: no such path: {p}", file=sys.stderr)
+            print(f"error: no such path: {p}", file=sys.stderr)
+            if missing is not None:
+                missing.append(raw)
     return out
 
 
@@ -1507,6 +1517,15 @@ def fix_tone(path: pathlib.Path, style: str) -> bool:
     with path.open("w", encoding="utf-8", newline="") as handle:
         handle.write(updated)
     return True
+
+
+def _read_stdin() -> str:
+    """Read stdin as strict UTF-8 whatever the locale says."""
+    try:
+        sys.stdin.reconfigure(encoding="utf-8", errors="strict")
+    except (AttributeError, ValueError, OSError):
+        pass
+    return sys.stdin.read()
 
 
 def _force_utf8_output() -> None:
@@ -1660,10 +1679,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                           plain_phrases=load_plain_phrases(refs_dirs),
                           max_sentence_words=args.max_sentence_words)
     findings: List[Finding] = []
+    missing_paths: List[str] = []
 
     if args.paths == ["-"]:
-        stdin_text = sys.stdin.read()
-        if args.output:
+        stdin_text: Optional[str] = None
+        try:
+            stdin_text = _read_stdin()
+        except UnicodeDecodeError as exc:
+            findings.append(unreadable(pathlib.Path("<stdin>"), exc))
+        if args.output and stdin_text is not None:
             out_path = pathlib.Path(args.output)
             if out_path.parent and not out_path.parent.exists():
                 out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1673,7 +1697,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             out_path.write_text(out_text, encoding="utf-8")
             if args.fix or args.fix_tone:
                 stdin_text = out_text
-        findings.extend(validator.check_text(stdin_text, pathlib.Path("<stdin>")))
+        if stdin_text is not None:
+            findings.extend(validator.check_text(stdin_text, pathlib.Path("<stdin>")))
         files_checked_count = 1
     else:
         extensions = tuple(
@@ -1681,7 +1706,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             for e in (x.strip() for x in args.ext.split(","))
             if e
         )
-        files = collect(args.paths, extensions)
+        files = collect(args.paths, extensions, missing_paths)
         if not files:
             print("no files to check", file=sys.stderr)
             return 2
@@ -1691,16 +1716,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if len(files) > 1:
                 print("validate_copy.py: error: --output requires a single input file", file=sys.stderr)
                 return 2
-            out_path = pathlib.Path(args.output)
-            if out_path.parent and not out_path.parent.exists():
-                out_path.parent.mkdir(parents=True, exist_ok=True)
-            src_text = files[0].read_text(encoding="utf-8")
-            out_text = unicodedata.normalize("NFC", src_text)
-            if args.fix_tone:
-                out_text = convert_tone_style(out_text, args.fix_tone)
-            out_path.write_text(out_text, encoding="utf-8")
-            if (args.fix or args.fix_tone) and out_path.is_file():
-                target_files = [out_path]
+            try:
+                src_text: Optional[str] = files[0].read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                src_text = None  # check_file below reports why
+            if src_text is not None:
+                out_path = pathlib.Path(args.output)
+                if out_path.parent and not out_path.parent.exists():
+                    out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_text = unicodedata.normalize("NFC", src_text)
+                if args.fix_tone:
+                    out_text = convert_tone_style(out_text, args.fix_tone)
+                out_path.write_text(out_text, encoding="utf-8")
+                if (args.fix or args.fix_tone) and out_path.is_file():
+                    target_files = [out_path]
         else:
             if args.fix:
                 for path in files:
@@ -1732,7 +1761,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if findings:
             print()
         print(f"{files_checked_count} file(s) checked · {errors} error(s) · {warnings} warning(s)")
-        if not findings:
+        if not findings and not missing_paths:
             print("clean")
 
     if validator.suggestions:
@@ -1745,6 +1774,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             file=sys.stderr,
         )
 
+    if missing_paths:
+        print(f"{len(missing_paths)} path(s) not found and not checked", file=sys.stderr)
+        return 2
     if errors:
         return 1
     if warnings and args.strict:

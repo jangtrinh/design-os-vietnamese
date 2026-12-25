@@ -13,7 +13,17 @@ Usage:
     python3 check_font_coverage.py copy.md
     python3 check_font_coverage.py src/ --from-css app/globals.css
     python3 check_font_coverage.py copy.md --font-file public/fonts/Inter-Regular.ttf
+    python3 check_font_coverage.py public/fonts/Inter-Regular.ttf   # the font on its own
+    python3 check_font_coverage.py --from-css app/globals.css       # the stylesheet on its own
     python3 check_font_coverage.py --list-required
+
+With copy, every character used in the copy must be covered. Without copy, the font or the
+stylesheet must cover every character of ``--list-required``.
+
+Exit codes:
+    0 = every checked character is covered
+    1 = uncovered characters
+    2 = invalid CLI arguments, or an input that is missing or cannot be read
 """
 from __future__ import annotations
 
@@ -61,6 +71,9 @@ REQUIRED_SAMPLE = (
 
 KNOWN_GAP = "ỲỳỴỵỶỷỸỹ"
 
+FONT_EXTENSIONS = (".ttf", ".otf")
+UNSUPPORTED_FONT_EXTENSIONS = (".woff", ".woff2", ".eot", ".ttc", ".otc")
+
 RANGE_TOKEN_RE = re.compile(r"[uU]\+([0-9A-Fa-f]{1,6})(?:-([0-9A-Fa-f]{1,6}))?")
 UNICODE_RANGE_DECL_RE = re.compile(r"unicode-range\s*:\s*([^;}]+)", re.IGNORECASE)
 
@@ -94,6 +107,11 @@ def ranges_from_css(path: pathlib.Path) -> List[Tuple[int, int]]:
 
 def ranges_from_ttf(path: pathlib.Path) -> List[Tuple[int, int]]:
     """Parse binary TrueType/OpenType (.ttf/.otf) cmap Format 4 & Format 12 tables."""
+    if path.suffix.lower() in UNSUPPORTED_FONT_EXTENSIONS:
+        raise ValueError(
+            f"cannot read {path.suffix.lower()} fonts: {path}; pass the .ttf or .otf it was built "
+            "from, or check the stylesheet that loads it with --from-css"
+        )
     data = path.read_bytes()
     if len(data) < 12:
         raise ValueError(f"file too short to be a TTF/OTF font: {path}")
@@ -130,7 +148,7 @@ def ranges_from_ttf(path: pathlib.Path) -> List[Tuple[int, int]]:
             seg_count = seg_count_x2 // 2
             end_codes_pos = pos + 14
             start_codes_pos = end_codes_pos + seg_count_x2 + 2
-            if start_codes_pos + seg_count_x2 > len(data):
+            if seg_count_x2 % 2 or start_codes_pos + seg_count_x2 > len(data):
                 continue
             end_codes = struct.unpack(f">{seg_count}H", data[end_codes_pos:end_codes_pos + seg_count_x2])
             start_codes = struct.unpack(f">{seg_count}H", data[start_codes_pos:start_codes_pos + seg_count_x2])
@@ -165,7 +183,38 @@ def describe(codepoint: int) -> str:
     return f"U+{codepoint:04X} {shown:>6}  {name}"
 
 
-def collect(paths: Iterable[str], extensions: Sequence[str]) -> List[pathlib.Path]:
+def audit_required(sources: Sequence[Tuple[str, Sequence[Tuple[int, int]]]], as_json: bool) -> int:
+    """Check fonts or stylesheets on their own against every required Vietnamese character."""
+    required = sorted({ord(ch) for ch in REQUIRED_SAMPLE})
+    results = [(name, [cp for cp in required if not covered(cp, ranges)]) for name, ranges in sources]
+    if as_json:
+        print(json.dumps({
+            "fonts": [
+                {
+                    "font": name,
+                    "required_count": len(required),
+                    "uncovered_count": len(uncovered),
+                    "uncovered": [
+                        {"codepoint": f"U+{cp:04X}", "char": chr(cp), "name": unicodedata.name(chr(cp), "<unnamed>")}
+                        for cp in uncovered
+                    ],
+                }
+                for name, uncovered in results
+            ],
+        }, ensure_ascii=False, indent=2))
+    else:
+        for name, uncovered in results:
+            if uncovered:
+                print(f"{name}: missing {len(uncovered)} of {len(required)} required Vietnamese characters")
+                print("  " + "".join(chr(cp) for cp in uncovered))
+            else:
+                print(f"{name}: clean — all {len(required)} required Vietnamese characters are covered")
+    return 1 if any(uncovered for _name, uncovered in results) else 0
+
+
+def collect(paths: Iterable[str], extensions: Sequence[str],
+            missing: Optional[List[str]] = None) -> List[pathlib.Path]:
+    """Files to check. Paths that do not exist are printed and appended to ``missing``."""
     out: List[pathlib.Path] = []
     for raw in paths:
         p = pathlib.Path(raw)
@@ -183,7 +232,9 @@ def collect(paths: Iterable[str], extensions: Sequence[str]) -> List[pathlib.Pat
         elif p.exists():
             out.append(p)
         else:
-            print(f"warning: no such path: {p}", file=sys.stderr)
+            print(f"error: no such path: {p}", file=sys.stderr)
+            if missing is not None:
+                missing.append(raw)
     return out
 
 
@@ -221,10 +272,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(describe(ord(ch)))
         return 0
 
-    if not args.paths:
+    font_paths = [
+        p for p in args.paths
+        if pathlib.Path(p).suffix.lower() in (*FONT_EXTENSIONS, *UNSUPPORTED_FONT_EXTENSIONS)
+    ]
+    if font_paths and (len(font_paths) < len(args.paths) or args.font_file or args.from_css):
+        ap.error("to check copy against a font, pass the font with --font-file: copy.md --font-file Font.ttf")
+    if not args.paths and not args.font_file and not args.from_css:
         ap.error("give at least one file or directory (or use --list-required)")
 
     try:
+        if font_paths:
+            return audit_required([(p, ranges_from_ttf(pathlib.Path(p))) for p in font_paths], args.as_json)
         if args.font_file:
             ranges = ranges_from_ttf(pathlib.Path(args.font_file))
         elif args.from_css:
@@ -234,24 +293,30 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     except (ValueError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    if not args.paths:
+        return audit_required([(args.font_file or args.from_css, ranges)], args.as_json)
 
     extensions = tuple(
         e if e.startswith(".") else "." + e
         for e in (x.strip() for x in args.ext.split(","))
         if e
     )
-    files = collect(args.paths, extensions)
+    unchecked: List[str] = []
+    files = collect(args.paths, extensions, unchecked)
     if not files:
         print("no files to check", file=sys.stderr)
         return 2
 
     used: Set[int] = set()
+    files_read = 0
     for path in files:
         try:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
-            print(f"warning: skipping {path}: {exc}", file=sys.stderr)
+            print(f"error: cannot read {path} as UTF-8: {exc}", file=sys.stderr)
+            unchecked.append(str(path))
             continue
+        files_read += 1
         used.update(ord(ch) for ch in unicodedata.normalize("NFC", text))
 
     for ctrl in (0x0A, 0x0D, 0x09):
@@ -265,7 +330,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     if args.as_json:
         print(json.dumps({
-            "files": len(files),
+            "files": files_read,
             "distinct_codepoints": len(used),
             "ranges": len(ranges),
             "known_gap_missing": gaps_in_font,
@@ -279,9 +344,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 for cp in uncovered
             ],
         }, ensure_ascii=False, indent=2))
-        return 1 if uncovered else 0
+        return 2 if unchecked else 1 if uncovered else 0
 
-    print(f"{len(files)} file(s) · {len(used)} distinct codepoints · {len(ranges)} range(s) in font")
+    print(f"{files_read} file(s) · {len(used)} distinct codepoints · {len(ranges)} range(s) in font")
 
     if gaps_in_font:
         print(
@@ -289,16 +354,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "Words like 'kỳ vọng', 'tỷ đồng', 'Mỹ' will trigger fallback font substitution."
         )
 
-    if not uncovered:
+    if not uncovered and not unchecked:
         print("\nclean — every codepoint is inside the declared font coverage")
         return 0
+    if not uncovered:
+        print(f"\n{len(unchecked)} input(s) not checked")
+        return 2
 
     print(f"\n{len(uncovered)} uncovered codepoint(s):")
     for cp in uncovered:
         print(f"  {describe(cp)}")
     print("\nSelect a Vietnamese-complete typeface (e.g. Be Vietnam Pro, Plus Jakarta Sans, Inter)")
     print("and include the 'vietnamese' subset in next/font or @font-face.")
-    return 1
+    return 2 if unchecked else 1
 
 
 if __name__ == "__main__":
