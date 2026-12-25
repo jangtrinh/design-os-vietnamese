@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# synced from shared/scripts/validate_copy.py (33b41ea229a33637) — edit shared/ source, not this copy
+# synced from shared/scripts/validate_copy.py (b36088f6d1b95fdd) — edit shared/ source, not this copy
 """DESIGN:OS Vietnamese Copy, Typography, & Compliance Validator (vi-VN).
 
 Pure Python 3.9+ standard library. Zero external pip dependencies.
@@ -415,6 +415,63 @@ def mask_code(lines: Sequence[str], is_markdown: bool, is_json: bool = False) ->
     return masked
 
 
+VIETNAMESE_LETTERS = (
+    "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ"
+    "ÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ"
+)
+CODE_COPY_RE = re.compile(
+    r"/\*.*?(?:\*/|\Z)|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`", re.DOTALL
+)
+JSON_STRING_RE = re.compile(r'"(?:\\.|[^"\\\n])*"')
+HTML_CODE_BLOCK_RE = re.compile(r"(<(style|script)\b[^>]*>)(.*?)(?=</\2|\Z)", re.DOTALL | re.IGNORECASE)
+HTML_TAG_RE = re.compile(r"</?[a-z](?:[^<>\"']|\"[^\"]*\"|'[^']*')*>", re.DOTALL | re.IGNORECASE)
+HTML_ATTRIBUTE_RE = re.compile(r"([\w:@.-]+)\s*=\s*(\"[^\"]*\"|'[^']*')")
+VISIBLE_ATTRIBUTES = ("alt", "title", "placeholder", "label", "content", "summary", "aria-label")
+VIETNAMESE_LETTER_RE = re.compile("[" + VIETNAMESE_LETTERS + "]")
+
+
+def _keep_only(regex: "re.Pattern[str]", text: str, is_copy) -> str:
+    """Blank everything except the matches that are copy; length and line breaks stay the same."""
+    out: List[str] = []
+    end = 0
+    for m in regex.finditer(text):
+        if is_copy(m):
+            out += [_blank(text[end:m.start()]), m.group(0)]
+            end = m.end()
+    return "".join(out) + _blank(text[end:])
+
+
+def _blank(text: str) -> str:
+    return re.sub(r"[^\n]", " ", text)
+
+
+def _copy_in_code(text: str) -> str:
+    """Comments and quoted strings of a style sheet or script that hold Vietnamese text."""
+    return _keep_only(CODE_COPY_RE, text, lambda m: VIETNAMESE_LETTER_RE.search(m.group(0)))
+
+
+def _copy_in_tag(match: "re.Match[str]") -> str:
+    return _keep_only(
+        HTML_ATTRIBUTE_RE, match.group(0),
+        lambda m: m.group(1).lower() in VISIBLE_ATTRIBUTES or VIETNAMESE_LETTER_RE.search(m.group(2)),
+    )
+
+
+def mask_machine_numbers(masked: Sequence[str], suffix: str) -> List[str]:
+    """Copy of ``masked`` for the number-format rules: numbers that only a machine reads are blanked."""
+    if suffix not in (".css", ".json", ".xcstrings", ".html", ".htm", ".vue", ".svelte"):
+        return list(masked)
+    text = "\n".join(masked)
+    if suffix == ".css":
+        text = _copy_in_code(text)
+    elif suffix in (".json", ".xcstrings"):
+        text = _keep_only(JSON_STRING_RE, text, lambda m: True)
+    else:
+        text = HTML_CODE_BLOCK_RE.sub(lambda m: m.group(1) + _copy_in_code(m.group(3)), text)
+        text = HTML_TAG_RE.sub(_copy_in_tag, text)
+    return text.split("\n")
+
+
 # --------------------------------------------------------------------------- #
 # Suppression Directives
 # --------------------------------------------------------------------------- #
@@ -533,12 +590,6 @@ DIACRITIC_RE = re.compile(
 )
 
 # Mojibake (UTF-8 bytes decoded as Latin-1 / Windows-1252)
-VIETNAMESE_LETTERS = (
-    "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ"
-    "ÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ"
-)
-
-
 def _build_mojibake_re() -> "re.Pattern[str]":
     """Match every Vietnamese letter as it looks after its UTF-8 bytes were read as CP1252 or Latin-1.
 
@@ -1135,6 +1186,7 @@ class Validator:
 
     def _check_text_rules(self, lines: Sequence[str], masked: Sequence[str],
                           path: pathlib.Path, emit) -> None:
+        number_lines = mask_machine_numbers(masked, path.suffix.lower())
         for i, line in enumerate(masked, 1):
             # 1. Calque blocklist (longest span wins, one finding per winning span)
             hits = [
@@ -1263,25 +1315,26 @@ class Validator:
                 )
 
             # 5. Numbers & Currency
-            for m in NUM_COMMA_GROUP_RE.finditer(line):
+            number_line = number_lines[i - 1]
+            for m in NUM_COMMA_GROUP_RE.finditer(number_line):
                 fixed = m.group(0).replace(",", ".")
                 emit("NUM001", ERROR, i, m.start() + 1, m.group(0),
                      f"comma-grouped number “{m.group(0)}”", f"write “{fixed}”")
 
-            for m in NUM_UNGROUPED_RE.finditer(line):
+            for m in NUM_UNGROUPED_RE.finditer(number_line):
                 emit("NUM002", WARN, i, m.start() + 1, m.group(0),
                      f"ungrouped currency amount “{m.group(0)}”",
                      "group thousands with periods (e.g. 50.000 ₫), or use tỷ/triệu scale in prose")
 
-            for m in NUM_DOT_DECIMAL_RE.finditer(line):
+            for m in NUM_DOT_DECIMAL_RE.finditer(number_line):
                 fixed = m.group(0).replace(".", ",", 1)
                 emit("NUM003", ERROR, i, m.start() + 1, m.group(0),
                      f"period used as a decimal separator in “{m.group(0)}”", f"write “{fixed}”")
 
-            for m in SQM_RE.finditer(line):
+            for m in SQM_RE.finditer(number_line):
                 unit_raw = m.group(1)
-                before = line[max(0, m.start() - 25):m.start()]
-                after = line[m.end():min(len(line), m.end() + 20)]
+                before = number_line[max(0, m.start() - 25):m.start()]
+                after = number_line[m.end():m.end() + 20]
                 # Guard Apple M2/M3, SSD M2, BMW M2/M3 when capitalized M2/M3 or in hardware context
                 if unit_raw in ("M2", "M3") and (
                     HARDWARE_M2_CONTEXT_RE.search(before) or HARDWARE_M2_CONTEXT_RE.search(after)
