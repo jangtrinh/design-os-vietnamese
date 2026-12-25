@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# synced from shared/scripts/check_font_coverage.py (857ddeb9ea6d0857) — edit shared/ source, not this copy
+# synced from shared/scripts/check_font_coverage.py (190f7c839d9ac213) — edit shared/ source, not this copy
 """DESIGN:OS Vietnamese Font & Glyph Coverage Inspector (vi-VN).
 
 Pure Python 3.9+ standard library. Zero external pip dependencies.
@@ -282,9 +282,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not args.paths and not args.font_file and not args.from_css:
         ap.error("give at least one file or directory (or use --list-required)")
 
+    if font_paths:
+        sources = []
+        for p in font_paths:
+            try:
+                sources.append((p, ranges_from_ttf(pathlib.Path(p))))
+            except (ValueError, OSError) as exc:
+                print(f"error: {exc}", file=sys.stderr)
+        status = audit_required(sources, args.as_json) if sources else 2
+        return status if len(sources) == len(font_paths) else 2
+
     try:
-        if font_paths:
-            return audit_required([(p, ranges_from_ttf(pathlib.Path(p))) for p in font_paths], args.as_json)
         if args.font_file:
             ranges = ranges_from_ttf(pathlib.Path(args.font_file))
         elif args.from_css:

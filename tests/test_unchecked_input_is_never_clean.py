@@ -128,7 +128,14 @@ class FontCoverageUncheckedInputTests(CliTestCase):
         font = write_font(self.dir / "Full.ttf", (0x20, 0x1B0), (0x1EA0, 0x1EF9), (0x20AB, 0x20AB))
         code, out, err = self.run_cli(self.SCRIPT, font)
         self.assertEqual(code, 0, out + err)
-        self.assertIn("clean", out)
+        self.assertIn("clean — all 135", out)
+
+    def test_missing_font_next_to_a_readable_one_still_reports_the_readable_one(self) -> None:
+        font = write_font(self.dir / "LatinOnly.ttf", (0x20, 0x7E))
+        code, out, err = self.run_cli(self.SCRIPT, font, self.dir / "typo.ttf")
+        self.assertEqual(code, 2, out + err)
+        self.assertIn("LatinOnly.ttf: missing", out)
+        self.assertIn("typo.ttf", err)
 
     def test_each_font_gets_its_own_json_result(self) -> None:
         full = write_font(self.dir / "Full.ttf", (0x20, 0x1B0), (0x1EA0, 0x1EF9), (0x20AB, 0x20AB))
@@ -173,6 +180,27 @@ class FontCoverageUncheckedInputTests(CliTestCase):
 
 
 class CatalogPairTests(CliTestCase):
+    def test_second_string_catalog_is_read(self) -> None:
+        def catalog(name: str, **localizations: str) -> pathlib.Path:
+            path = self.dir / name
+            entry = {lang: {"stringUnit": {"value": value}} for lang, value in localizations.items()}
+            path.write_text(json.dumps(
+                {"sourceLanguage": "en", "strings": {"greet": {"localizations": entry}}}
+            ), encoding="utf-8")
+            return path
+
+        source = catalog("en.xcstrings", en="Hi %@")
+        code, out, err = self.run_cli("check_i18n_parity.py", source, catalog("vi.xcstrings", vi="Chào %@"))
+        self.assertEqual(code, 0, out + err)
+        code, out, err = self.run_cli("check_i18n_parity.py", source, catalog("bad.xcstrings", vi="Chào"))
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("I18N003", out)
+        broken = self.dir / "broken.xcstrings"
+        broken.write_text("not json", encoding="utf-8")
+        both = catalog("both.xcstrings", en="Hi %@", vi="Chào %@")
+        code, out, err = self.run_cli("check_i18n_parity.py", both, broken)
+        self.assertEqual(code, 2, out + err)
+
     def test_json_against_string_catalog_is_refused(self) -> None:
         source = self.dir / "en.json"
         source.write_text('{"a": "Save"}', encoding="utf-8")
