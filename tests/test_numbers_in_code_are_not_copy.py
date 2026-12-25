@@ -31,6 +31,9 @@ class NumbersInCodeTests(unittest.TestCase):
             "attr.html": '<p style="width:12.5%" data-crop="135,545,768">Xin chào</p>\n',
             "svg.html": '<svg>\n<path\n d="M3 10h18 M2 2"/>\n<polyline points="75,127 81,132"/></svg>\n',
             "a.vue": "<template><p>Xin chào</p></template>\n<style>.a{width:33.33%}</style>\n",
+            "link.html": '<a href="https://example.com" data-crop="135,545,768">Xem</a>\n',
+            "url.css": '.a{background:url("https://example.com/a.png");/* căn giữa */width:33.33%;content:"hi"}\n',
+            "url.json": '{"u":"https://example.com","n":[100,200],"v":"https://example.com"}\n',
         }
         for name, text in cases.items():
             with self.subTest(name=name):
@@ -55,11 +58,28 @@ class NumbersInCodeTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(self.numbers(text, name), [expected])
 
+    def test_web_address_in_quotes_does_not_hide_the_text_after_it(self) -> None:
+        cases = {
+            "msg.json": '{"msg":"Giá 1,250,000 đồng tại https://example.com"}\n',
+            "pair.json": '{"url":"https://example.com","price":"Giá 1,250,000 đồng"}\n',
+            "links.html": '<a href="https://a.vn" class="x">A</a>\n<p>Giá 1,250,000 đồng</p>\n'
+                          '<a href="https://b.vn" class="y">B</a>\n',
+        }
+        for name, text in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual([hit[0] for hit in self.numbers(text, name)], ["NUM001"])
+
+    def test_less_than_sign_in_a_script_string_is_not_a_tag(self) -> None:
+        text = '<script>\nconst s = "Nếu a<b thì tăng 12.5% khi c>d";\n</script>\n'
+        self.assertEqual([hit[:2] for hit in self.numbers(text, "a.html")], [("NUM003", 2)])
+        markup = '<script>\nbox.innerHTML = `<p style="width:12.5%">Tăng nhanh</p>`;\n</script>\n'
+        self.assertEqual(self.numbers(markup, "a.html"), [])
+
     def test_unclosed_comment_or_tag_stays_fast_and_keeps_line_count(self) -> None:
         for name, text in (("a.css", "/* \n" * 20000), ("a.html", "<a '\n" * 20000), ("b.html", "<script>\n" * 20000)):
             with self.subTest(name=name):
                 lines, started = text.splitlines(), time.process_time()
-                masked = validate_copy.mask_machine_numbers(lines, pathlib.Path(name).suffix)
+                masked = validate_copy.mask_machine_numbers(lines, lines, pathlib.Path(name).suffix)
                 self.assertLess(time.process_time() - started, 1.0)
                 self.assertEqual([len(line) for line in masked], [len(line) for line in lines])
 

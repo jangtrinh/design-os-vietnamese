@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# synced from shared/scripts/validate_copy.py (89d6e072e7cf0739) — edit shared/ source, not this copy
+# synced from shared/scripts/validate_copy.py (dc7c0b2c95c5e186) — edit shared/ source, not this copy
 """DESIGN:OS Vietnamese Copy, Typography, & Compliance Validator (vi-VN).
 
 Pure Python 3.9+ standard library. Zero external pip dependencies.
@@ -424,7 +424,11 @@ CODE_COPY_RE = re.compile(
 )
 JSON_STRING_RE = re.compile(r'"(?:\\.|[^"\\\n])*"')
 HTML_CODE_BLOCK_RE = re.compile(r"(<(style|script)\b[^>]*>)(.*?)(?=</\2|\Z)", re.DOTALL | re.IGNORECASE)
-HTML_TAG_RE = re.compile(r"</?[a-z](?:[^<>\"']|\"[^\"]*\"|'[^']*')*>", re.DOTALL | re.IGNORECASE)
+HTML_TAG_RE = re.compile(
+    r"</?[a-z][^\s\"'<>/=]*"
+    r"(?:\s+[^\s\"'<>/=,%]+(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|\{[^{}]*\}|[^\s\"'<>=`]+))?)*\s*/?>",
+    re.IGNORECASE,
+)
 HTML_ATTRIBUTE_RE = re.compile(r"([\w:@.-]+)\s*=\s*(\"[^\"]*\"|'[^']*')")
 VISIBLE_ATTRIBUTES = ("alt", "title", "placeholder", "label", "content", "summary", "aria-label")
 VIETNAMESE_COPY_RE = re.compile("[₫" + VIETNAMESE_LETTERS + "]|\\bVND\\b")
@@ -457,11 +461,14 @@ def _copy_in_tag(match: "re.Match[str]") -> str:
     )
 
 
-def mask_machine_numbers(masked: Sequence[str], suffix: str) -> List[str]:
-    """Copy of ``masked`` for the number-format rules: numbers that only a machine reads are blanked."""
+def mask_machine_numbers(lines: Sequence[str], masked: Sequence[str], suffix: str) -> List[str]:
+    """Copy of ``masked`` for the number-format rules: numbers that only a machine reads are blanked.
+
+    Quotes and tags are paired on the original ``lines``; ``masked`` has lost the quote after a URL.
+    """
     if suffix not in (".css", ".json", ".xcstrings", ".html", ".htm", ".vue", ".svelte"):
         return list(masked)
-    text = "\n".join(masked)
+    text = "\n".join(lines)
     if suffix == ".css":
         text = _copy_in_code(text)
     elif suffix in (".json", ".xcstrings"):
@@ -469,7 +476,10 @@ def mask_machine_numbers(masked: Sequence[str], suffix: str) -> List[str]:
     else:
         text = HTML_CODE_BLOCK_RE.sub(lambda m: m.group(1) + _copy_in_code(m.group(3)), text)
         text = HTML_TAG_RE.sub(_copy_in_tag, text)
-    return text.split("\n")
+    return [
+        "".join(ch if seen != " " else " " for ch, seen in zip(line, visible))
+        for line, visible in zip(masked, text.split("\n"))
+    ]
 
 
 # --------------------------------------------------------------------------- #
@@ -594,20 +604,21 @@ def _build_mojibake_re() -> "re.Pattern[str]":
     """Match every Vietnamese letter as it looks after its UTF-8 bytes were read as CP1252 or Latin-1.
 
     Correct uppercase text can hold “Ã” before a quote, a no-break space or a bullet (“MÃ”, ĐÃ LÊN),
-    so those pairs need more evidence: a lowercase letter before, or a letter right after.
+    so those pairs need more evidence: a lowercase letter before, or a letter right after. A garbled
+    “CÓ” or “VÕ” at the end of an uppercase word looks the same as “MÃ“” or “XÃ•” and is not reported.
     """
     garbled = set()
     for raw in (letter.encode("utf-8") for letter in VIETNAMESE_LETTERS):
         garbled.add(raw.decode("latin-1"))
         garbled.add("".join(bytes([b]).decode("cp1252", errors="ignore") or chr(b) for b in raw))
-    ambiguous = {"Ã" + ch for ch in "\u00a0\u00ad‚’“”•"}
+    ambiguous = {"Ã" + ch for ch in "\u00a0\u00ad’“”•"}
     letter = r"[^\W\d_]"
     upper = "[A-Z" + VIETNAMESE_LETTERS[len(VIETNAMESE_LETTERS) // 2:] + "]"
-    after_lowercase = f"(?<={letter})(?<!{upper})Ã[ \u00a0\u00ad‚’“”•]"
-    starts_a_word = f"(?<!{letter})Ã[‚’“”](?={letter})"
-    inside_uppercase = f"Ã[’”](?={letter})"
+    after_lowercase = f"(?<={letter})(?<!{upper})Ã[ \u00a0\u00ad’“”•]"
+    starts_a_word = f"(?<!{letter})Ã\u00ad(?={letter})"
+    before_a_letter = f"Ã(?:[’”•]|“(?![^”\\n]{{0,80}}”))(?={letter})"
     plain = "|".join(re.escape(g) for g in sorted(garbled - ambiguous, key=len, reverse=True))
-    return re.compile(f"{plain}|{after_lowercase}|{starts_a_word}|{inside_uppercase}")
+    return re.compile(f"{plain}|{after_lowercase}|{starts_a_word}|{before_a_letter}")
 
 
 MOJIBAKE_RE = _build_mojibake_re()
@@ -1193,7 +1204,7 @@ class Validator:
 
     def _check_text_rules(self, lines: Sequence[str], masked: Sequence[str],
                           path: pathlib.Path, emit) -> None:
-        number_lines = mask_machine_numbers(masked, path.suffix.lower())
+        number_lines = mask_machine_numbers(lines, masked, path.suffix.lower())
         for i, line in enumerate(masked, 1):
             # 1. Calque blocklist (longest span wins, one finding per winning span)
             hits = [

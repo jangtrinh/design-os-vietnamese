@@ -38,6 +38,7 @@ class MojibakeTests(unittest.TestCase):
             "ĐÃ THÔNG BÁO BỘ CÔNG THƯƠNG",
             "NHẬP MÃ GIẢM GIÁ",
             "ĐÃ\u00a0LÊN trang thật",
+            "Nhập MÃ“GIẢM GIÁ” ở đây",
             "Bấm “NHẬP MÃ” rồi chọn ‘XÃ’",
             "SÃO PAULO, São Tomé",
             "«con cá» và «cây cá» khác nhau",
@@ -56,6 +57,11 @@ class MojibakeTests(unittest.TestCase):
             for text in ("nhà", "về nhà", "và này", "giờ"):
                 with self.subTest(text=text, encoding=encoding):
                     self.assertTrue(self.hits(garble(text, encoding)))
+
+    def test_words_in_capitals_and_words_starting_with_i_are_caught(self) -> None:
+        for text in ("NHÂN DÂN", "HÓA SINH", "LÕI PIN", "KHÔNG", "PHÒNG", "ít tin", "Ông"):
+            with self.subTest(text=text):
+                self.assertTrue(self.hits(garble(text, "cp1252")))
 
     def test_non_breaking_space_lost_in_copy_paste_is_still_caught(self) -> None:
         self.assertTrue(self.hits("vÃ  nhÃ  hÃ ng"))
