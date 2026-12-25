@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# synced from shared/scripts/check_i18n_parity.py (518677ee3679eff6) — edit shared/ source, not this copy
+# synced from shared/scripts/check_i18n_parity.py (7c70aac630887813) — edit shared/ source, not this copy
 """DESIGN:OS Vietnamese i18n Parity & UI Expansion Gate (en.json <-> vi.json).
 
 Pure Python 3.9+ standard library. Zero external pip dependencies.
@@ -27,9 +27,16 @@ import unicodedata
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
-PLACEHOLDER_RE = re.compile(
-    r"(\{\{\s*[\w.]+\s*\}\}|\{\s*[\w.]+\s*,\s*(?:number|date|time|plural|select|selectordinal)\b|\{\s*[\w.]+\s*\}|%\(\w+\)[sdif]|%(?:\d+\$)?(?:\.\d+)?[sdif@]|<\/?\d+>)"
+# printf formats: %d, %1$@, %02d, %,.2f, %lld, %llu. A lone “%u” or “% d” is prose (“100%unique”, “50% done”).
+PRINTF_FORMAT = (
+    r"%(?:\d+\$)?(?:-(?=\d)|[+0,#'])*\d*(?:\.\d+)?"
+    r"(?:(?:hh|ll|[hlqLzjt])?[dif]|(?:hh|ll|[hlqzjt])u|[s@])"
 )
+PLACEHOLDER_RE = re.compile(
+    r"(%%|\{\{\s*[\w.]+\s*\}\}|\{\s*[\w.]+\s*,\s*(?:number|date|time|plural|select|selectordinal)\b|"
+    r"\{\s*[\w.]+\s*\}|%\(\w+\)[sdif]|" + PRINTF_FORMAT + r"|<\/?\d+>)"
+)
+ICU_BRANCHES_RE = re.compile(r"\{\s*[\w.]+\s*,\s*(?:plural|select|selectordinal)\b")
 ICU_PLURAL_RE = re.compile(r"\{\s*[\w.]+\s*,\s*plural\s*,", re.IGNORECASE)
 ICU_FORBIDDEN_BRANCH_RE = re.compile(r"(?<!\w)(zero|one|two|few|many)\s*\{")
 
@@ -112,18 +119,29 @@ def _flatten_android_xml(path: pathlib.Path) -> Dict[str, str]:
     return out
 
 
-def extract_placeholders(text: str) -> Set[str]:
+def extract_placeholders(text: str, by_position: bool = True) -> Set[str]:
+    """Placeholders in ``text``. ``by_position`` numbers plain printf arguments: “%@” becomes “%1$@”."""
     tokens: Set[str] = set()
+    position = 0
     for m in PLACEHOLDER_RE.finditer(text):
         raw = m.group(1).strip()
+        if raw == "%%":
+            continue
         if raw.startswith("{{"):
             inner = raw[2:-2].strip()
             tokens.add("{{" + inner + "}}")
         elif raw.startswith("{"):
             inner = raw[1:].rstrip("}").split(",", 1)[0].strip()
             tokens.add("{" + inner + "}")
+        elif raw.startswith(("%(", "<")):
+            tokens.add(raw)
+        elif not by_position:
+            tokens.add(re.sub(r"^%\d+\$", "%", raw))
+        elif "$" in raw:
+            tokens.add(raw)
         else:
-            tokens.add(re.sub(r"\s+", "", raw))
+            position += 1
+            tokens.add(f"%{position}${raw[1:]}")
     return tokens
 
 
@@ -179,8 +197,10 @@ def compare_catalogs(en_path: pathlib.Path, vi_path: pathlib.Path) -> List[dict]
                 "message": f"decomposed NFD characters in key {key!r}",
             })
 
-        en_ph = extract_placeholders(en_val)
-        vi_ph = extract_placeholders(vi_val)
+        # Every plural branch repeats its arguments, and English has more branches than Vietnamese.
+        by_position = not any(ICU_BRANCHES_RE.search(value) for value in (en_val, vi_val))
+        en_ph = extract_placeholders(en_val, by_position)
+        vi_ph = extract_placeholders(vi_val, by_position)
         if en_ph != vi_ph:
             findings.append({
                 "rule": "I18N003",
