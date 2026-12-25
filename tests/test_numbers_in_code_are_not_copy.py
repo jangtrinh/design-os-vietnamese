@@ -45,6 +45,8 @@ class NumbersInCodeTests(unittest.TestCase):
             "a.json": ('{"n":[100,200],"t":"Giá 1,250,000 đồng"}\n', ("NUM001", 1, 25, "1,250,000")),
             "ld.html": ('<script type="application/ld+json">{"n":[100,200],"t":"Tăng 12.5%"}</script>\n',
                         ("NUM003", 1, 61, "12.5%")),
+            "price.vue": ("<script>\nconst fee = '1,250,000 ₫'\n</script>\n", ("NUM001", 2, 14, "1,250,000")),
+            "value.html": ('<input value="1,250,000 VND">\n', ("NUM001", 1, 15, "1,250,000")),
             "a.css": ("/* Giá 1,250,000 đồng */ .a{width:1.5%}\n", ("NUM001", 1, 8, "1,250,000")),
             "a.md": ("Tăng 12.5% khi x < 5 và y > 3\n", ("NUM003", 1, 6, "12.5%")),
             "less.html": ("<p>Khi a < 5, tăng 12.5% trong kỳ</p>\n", ("NUM003", 1, 20, "12.5%")),

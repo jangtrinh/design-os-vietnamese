@@ -426,7 +426,7 @@ HTML_CODE_BLOCK_RE = re.compile(r"(<(style|script)\b[^>]*>)(.*?)(?=</\2|\Z)", re
 HTML_TAG_RE = re.compile(r"</?[a-z](?:[^<>\"']|\"[^\"]*\"|'[^']*')*>", re.DOTALL | re.IGNORECASE)
 HTML_ATTRIBUTE_RE = re.compile(r"([\w:@.-]+)\s*=\s*(\"[^\"]*\"|'[^']*')")
 VISIBLE_ATTRIBUTES = ("alt", "title", "placeholder", "label", "content", "summary", "aria-label")
-VIETNAMESE_LETTER_RE = re.compile("[" + VIETNAMESE_LETTERS + "]")
+VIETNAMESE_COPY_RE = re.compile("[₫" + VIETNAMESE_LETTERS + "]|\\bVND\\b")
 
 
 def _keep_only(regex: "re.Pattern[str]", text: str, is_copy) -> str:
@@ -445,14 +445,14 @@ def _blank(text: str) -> str:
 
 
 def _copy_in_code(text: str) -> str:
-    """Comments and quoted strings of a style sheet or script that hold Vietnamese text."""
-    return _keep_only(CODE_COPY_RE, text, lambda m: VIETNAMESE_LETTER_RE.search(m.group(0)))
+    """Comments and quoted strings of a style sheet or script that hold Vietnamese text or a price in đồng."""
+    return _keep_only(CODE_COPY_RE, text, lambda m: VIETNAMESE_COPY_RE.search(m.group(0)))
 
 
 def _copy_in_tag(match: "re.Match[str]") -> str:
     return _keep_only(
         HTML_ATTRIBUTE_RE, match.group(0),
-        lambda m: m.group(1).lower() in VISIBLE_ATTRIBUTES or VIETNAMESE_LETTER_RE.search(m.group(2)),
+        lambda m: m.group(1).lower() in VISIBLE_ATTRIBUTES or VIETNAMESE_COPY_RE.search(m.group(2)),
     )
 
 

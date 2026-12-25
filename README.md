@@ -109,6 +109,8 @@ repos:
 
 `check-i18n-parity` needs the source catalog first and the target second, but pre-commit passes only the staged files in path order, so `files:` is just the trigger and `args:` names the pair explicitly (source first, e.g. `values/strings.xml` before `values-vi/strings.xml` for Android). Hook ids are `validate-copy`, `check-i18n-parity` and `check-font-coverage`.
 
+`validate-copy` and `check-font-coverage` run on the copy formats a directory scan covers (Markdown, text, JSON, HTML, YAML, JS/TS, Vue, Svelte; `validate-copy` adds CSS and `.xcstrings`). To check another text format, such as Android `strings.xml` or iOS `.strings`, set `files:` on the hook.
+
 ---
 
 ## What it makes

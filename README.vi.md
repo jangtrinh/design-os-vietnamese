@@ -97,6 +97,8 @@ repos:
 
 `check-i18n-parity` cần danh mục nguồn đứng trước, đích đứng sau, nhưng pre-commit chỉ truyền các tệp đã staged theo thứ tự đường dẫn; vì vậy `files:` chỉ là điều kiện kích hoạt còn `args:` chỉ rõ cặp nguồn/đích (nguồn trước, ví dụ `values/strings.xml` trước `values-vi/strings.xml` với Android). Mã hook: `validate-copy`, `check-i18n-parity`, `check-font-coverage`.
 
+`validate-copy` và `check-font-coverage` chạy trên các định dạng mà lệnh quét thư mục cũng quét (Markdown, văn bản, JSON, HTML, YAML, JS/TS, Vue, Svelte; `validate-copy` thêm CSS và `.xcstrings`). Muốn soát định dạng văn bản khác, như `strings.xml` của Android hay `.strings` của iOS, hãy đặt `files:` cho hook.
+
 ### Giọng văn gọn (`PLAIN001`–`PLAIN007`)
 
 Một văn bản có thể qua hết các quy tắc trên mà vẫn dài dòng, nghe như máy viết. Nhóm `PLAIN` kiểm tra những thói quen gây ra cảm giác đó. Nhóm này chạy trên tệp văn xuôi (`.md`, `.mdx`, `.markdown`, `.txt`, stdin); nội dung trong dấu backtick, khối code và URL bị bỏ qua, còn tiêu đề, dòng bảng, dòng trích dẫn và front matter được bỏ qua. Câu không có chữ cái tiếng Việt nào (đoạn tiếng Anh) không bị kiểm tra.
