@@ -4,6 +4,9 @@ All notable changes to `design-os-vietnamese` are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- `register-matrix.md` calls the `eng-readme` surface “Public READMEs”, in `shared/` and in all 16 skills. The register covers any public README, whatever its license.
+
 ### Fixed
 - **Evidence quotes**: four quotes in the knowledge pack were too short to check a claim against. They now carry the full line of the frozen source, and a test keeps every quote at 6 words and 30 characters or more.
 
