@@ -84,7 +84,7 @@ Dùng cùng bộ kiểm định dưới dạng hook [pre-commit](https://pre-com
 ```yaml
 repos:
   - repo: https://github.com/jangtrinh/design-os-vietnamese
-    rev: v5.3.0
+    rev: v5.3.1
     hooks:
       - id: validate-copy
         args: [--domain, ux, --register, ux-microcopy]
