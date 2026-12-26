@@ -96,7 +96,7 @@ Use the same checks as [pre-commit](https://pre-commit.com) hooks in your own re
 ```yaml
 repos:
   - repo: https://github.com/jangtrinh/design-os-vietnamese
-    rev: v5.3.0
+    rev: v5.3.1
     hooks:
       - id: validate-copy
         args: [--domain, ux, --register, ux-microcopy]

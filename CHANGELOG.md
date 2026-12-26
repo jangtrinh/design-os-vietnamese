@@ -4,6 +4,8 @@ All notable changes to `design-os-vietnamese` are documented in this file.
 
 ## [Unreleased]
 
+## [5.3.1] — 2026-12-26
+
 ### Changed
 - `register-matrix.md` calls the `eng-readme` surface “Public READMEs”, in `shared/` and in all 16 skills. The register covers any public README, whatever its license.
 
