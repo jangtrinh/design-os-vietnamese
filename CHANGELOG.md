@@ -4,6 +4,13 @@ All notable changes to `design-os-vietnamese` are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- `register-matrix.md` calls the `eng-readme` surface “Public READMEs”, in `shared/` and in all 16 skills. The register covers any public README, whatever its license.
+
+### Fixed
+- **Skill descriptions over 1,024 characters**: `vietnamese-education-copy`, `vietnamese-legal-contracts`, `vietnamese-finance-copy` and `vietnamese-healthcare-copy` were longer than the skill format allows. They are shorter and keep every law and circular number and every register name. A test checks the length for all 16 skills.
+- **Evidence quotes**: four quotes in the knowledge pack were too short to check a claim against. They now carry the full line of the frozen source, and a test keeps every quote at 6 words and 30 characters or more.
+
 ## [5.3.0] — 2026-12-25
 
 ### Changed

@@ -52,6 +52,17 @@ class SkillSpecificationAndSovereigntyTests(unittest.TestCase):
         )
 
     def test_all_six_skills_have_valid_frontmatter_and_resolved_links(self) -> None:
+        # Hosts reject or cut a skill description longer than 1,024 characters.
+        too_long = {}
+        for skill_md in sorted((REPO_ROOT / "skills").glob("*/SKILL.md")):
+            frontmatter = skill_md.read_text(encoding="utf-8").split("\n---\n", 1)[0]
+            # The value runs to the next top-level key, so a wrapped description is measured whole.
+            value = re.search(r"^description:(.*?)(?=^\S|\Z)", frontmatter, re.MULTILINE | re.DOTALL)
+            length = len(" ".join(value.group(1).split())) if value else 0
+            if not 0 < length <= 1024:
+                too_long[skill_md.parent.name] = length
+        self.assertEqual(too_long, {})
+
         for skill in SKILLS:
             skill_dir = REPO_ROOT / "skills" / skill
             skill_md = skill_dir / "SKILL.md"
