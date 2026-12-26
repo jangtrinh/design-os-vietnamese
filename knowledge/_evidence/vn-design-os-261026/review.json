@@ -21,7 +21,20 @@
     "passed": true,
     "notes": "Quotes, counts, dates and amounts match the shown articles. A49 adds law number 91/2025/QH15, absent from Điều 1. Owner kept MED002 phrase statutory; the statute mandates it only inside the negated disclaimer."
   },
-  "post_review_edits": [],
+  "post_review_edits": [
+    {
+      "claim_id": "claim-pdpd-nd13-register-status",
+      "note": "Lengthened the module quote to the full legal-force line of the same frozen source. The statement, the source and its SHA-256 are unchanged; not re-reviewed."
+    },
+    {
+      "claim_id": "claim-med-nd15-register-status",
+      "note": "Lengthened the module quote to the full legal-force line of the same frozen source. The statement, the source and its SHA-256 are unchanged; not re-reviewed."
+    },
+    {
+      "claim_id": "claim-rea-law29-register-status",
+      "note": "Lengthened the module quote to the full legal-force line of the same frozen source. The statement, the source and its SHA-256 are unchanged; not re-reviewed."
+    }
+  ],
   "author_notes_on_findings": [
     {
       "claim_id": "run-9 findings",

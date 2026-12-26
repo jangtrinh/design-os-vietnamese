@@ -4,6 +4,9 @@ All notable changes to `design-os-vietnamese` are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **Evidence quotes**: four quotes in the knowledge pack were too short to check a claim against. They now carry the full line of the frozen source, and a test keeps every quote at 6 words and 30 characters or more.
+
 ## [5.3.0] — 2026-12-25
 
 ### Changed
